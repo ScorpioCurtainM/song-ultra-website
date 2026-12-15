@@ -185,6 +185,10 @@ body {
 .vc-plan-toggle .vpt-arrow { display:inline-block; transition:transform 0.3s; margin-left:4px; }
 .video-card.expanded .vc-plan-toggle .vpt-arrow { transform:rotate(180deg); }
 
+/* YouTube嵌入 */
+.vc-youtube { width:100%; height:100%; display:flex; }
+.vc-youtube iframe { width:100%; height:100%; border:0; }
+
 /* 方言切换 */
 .dialect-tabs { display:flex; gap:0; margin-bottom:14px; background:#eee; border-radius:10px; padding:3px; }
 .dialect-tab { flex:1; text-align:center; padding:8px 4px; font-size:12px; font-weight:600; color:var(--text-gray); border-radius:8px; cursor:pointer; transition:all 0.2s; }
@@ -278,31 +282,22 @@ body {
         <div class="section-title"><div class="title-bar"></div>网站总览视频</div>
 
         <div class="video-card" id="videoOverview">
-          <div class="vc-thumb" style="background:linear-gradient(135deg,#0a1635,#0066FF);" onclick="playVideo('videoOverview')">
+          <div class="vc-thumb" style="background:url('https://img.youtube.com/vi/HFz_iUzpiWg/hqdefault.jpg') center/cover #0a1635;" onclick="playYouTube('videoOverview', 'HFz_iUzpiWg')">
             <div class="vc-play">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M8 5v14l11-7z"/></svg>
             </div>
-            <div class="vc-duration">约45秒</div>
+            <div class="vc-duration">宣传片</div>
           </div>
           <div class="vc-info">
-            <div class="vc-title">网站总览：一分钟看懂这个工具能做什么</div>
-            <div class="vc-desc">从首页进入各个功能，展示一次完整的用户操作流程</div>
+            <div class="vc-title">比亚迪宋Ultra 宣传片</div>
+            <div class="vc-desc">直观展示宋Ultra EV外观、内饰和核心卖点，简洁明了</div>
             <div class="vc-tags">
               <span class="vc-tag module">首页模块</span>
-              <span class="vc-tag status">动画演示</span>
+              <span class="vc-tag status">官方宣传片</span>
             </div>
           </div>
           <div class="vc-player" id="player_videoOverview">
-            <div class="vc-screen" id="screen_videoOverview"></div>
-            <div class="vc-subtitle" id="sub_videoOverview"></div>
-            <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoOverview"></div></div>
-            <div class="vc-time" id="time_videoOverview">0:00</div>
-            <div class="vc-replay">
-              <div class="vc-replay-btn" onclick="playVideo('videoOverview')">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
-              </div>
-              <div class="vc-replay-text">点击重播</div>
-            </div>
+            <div class="vc-youtube" id="yt_videoOverview"></div>
           </div>
           <div class="vc-plan-toggle" onclick="togglePlan('videoOverview')">
             查看视频拍摄方案 <span class="vpt-arrow">▼</span>
@@ -310,39 +305,23 @@ body {
           <div class="vc-detail">
             <div class="vd-section">
               <div class="vd-label">视频目的</div>
-              <div class="vd-text">让用户一眼看清网站能做什么、每个功能在哪、怎么用。</div>
+              <div class="vd-text">直观展示宋Ultra EV的外观设计、内饰配置和核心卖点，让用户一眼了解这台车。</div>
             </div>
             <div class="vd-section">
-              <div class="vd-label">画面内容（按时间顺序）</div>
+              <div class="vd-label">视频来源</div>
+              <div class="vd-text">YouTube 比亚迪宋Ultra EV 车型宣传视频，嵌入网页直接播放。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">画面内容</div>
               <div class="vd-text">
-                0-10秒：首页全貌——封面图片 + 两个功能入口卡片<br>
-                10-25秒：点击"车辆特点"，展示特征卡片和场景说明<br>
-                25-45秒：点击"营销创新"，展示方言切换和露营路线
+                外观展示：前脸设计、车身侧面线条、贯穿式尾灯<br>
+                内饰展示：15.6英寸旋转大屏、B级大五座空间、女王副驾<br>
+                核心卖点：9分钟闪充、710km续航、云辇-C悬架、天神之眼B智驾
               </div>
             </div>
             <div class="vd-section">
-              <div class="vd-label">操作动作</div>
-              <div class="vd-text">手指点击底部Tab切换页面；点击功能入口卡片跳转；在体验页切换方言、查看露营路线。</div>
-            </div>
-            <div class="vd-section">
-              <div class="vd-label">旁白（自然、简短）</div>
-              <div class="vd-narration">"打开这个工具，首页就能看到两个核心功能。点'车辆特点'，每个配置都配了生活场景说明，告诉你这功能对你有什么用。再点'营销创新'，用方言看车、查露营路线，看车怎么融入真实生活。一分钟，了解这台车。"</div>
-            </div>
-            <div class="vd-section">
-              <div class="vd-label">字幕关键词</div>
-              <div class="vd-text">两大功能 ｜ 车辆特点 ｜ 方言看车 ｜ 露营路线</div>
-            </div>
-            <div class="vd-section">
-              <div class="vd-label">需要展示的结果</div>
-              <div class="vd-text">用户从"不知道选哪个版本"到"拿到明确推荐"的完整闭环。</div>
-            </div>
-            <div class="vd-section">
-              <div class="vd-label">所需素材</div>
-              <div class="vd-text">网站界面录屏（手机端或桌面端均可），配合后期字幕和旁白。</div>
-            </div>
-            <div class="vd-section">
               <div class="vd-label">注意事项</div>
-              <div class="vd-text">录制时确保网络通畅、页面加载完整再开始操作；每个页面停留2-3秒让观众看清内容。</div>
+              <div class="vd-text">视频来自YouTube嵌入播放，如遇网络问题无法加载，可尝试使用科学上网工具访问。</div>
             </div>
           </div>
         </div>
@@ -760,12 +739,6 @@ body {
 
   // ===== 视频播放器 =====
   var videoScenes = {
-    // ---- 视频1：网站总览 ----
-    videoOverview: [
-      { dur:3000, html:'<div class="mock-phone"><div class="mock-nav">宋Ultra 智能营销助手</div><div class="mock-body"><div class="mock-hero">封面图</div><div class="mock-card"><div class="mc-title">🚗 车辆特点</div><div class="mc-desc">六个配置对应六种生活</div></div><div class="mock-card"><div class="mc-title">🗺️ 营销创新</div><div class="mc-desc">方言看车+露营路线</div></div></div><div class="mock-tabbar"><div class="mock-tab active"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:45,tap:true}, sub:'首页<span class="vs-key">两大功能</span>一目了然' },
-      { dur:3000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🛣️</div><div class="mf-text"><strong>续航710km</strong><span>通勤两周充一次</span></div></div><div class="mock-feat"><div class="mf-icon">⚡</div><div class="mf-text"><strong>9分钟闪充</strong><span>喝杯咖啡就满</span></div></div><div class="mock-feat"><div class="mf-icon">👨‍👩‍👧</div><div class="mf-text"><strong>轴距2840mm</strong><span>后排坐三人不挤</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'车辆特点 · 每个配置对应<span class="vs-key">生活场景</span>' },
-      { dur:3000, html:'<div class="mock-phone"><div class="mock-nav">营销创新</div><div class="mock-body"><div class="mock-dialect"><div class="md-tab">普通话</div><div class="md-tab active">四川话</div><div class="md-tab">粤语</div></div><div class="mock-card"><div class="mc-title">露营路线</div><div class="mc-desc">外放电接电磁炉煮火锅</div></div><div class="mock-route"><div class="mr-name">城市周边露营</div>VTOL 6.6kW外放电</div><div class="mock-route"><div class="mr-name">景区试驾</div>云辇-C悬架山路稳</div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab active"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'<span class="vs-key">方言看车</span> · <span class="vs-key">露营路线</span> · 说走就走' }
-    ],
     // ---- 视频2：车辆特征 ----
     videoFeature: [
       { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🛣️</div><div class="mf-text"><strong>续航710km</strong><span>通勤场景</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:false}, sub:'续航710km · 上班<span class="vs-key">两周充一次</span>' },
@@ -876,6 +849,22 @@ body {
     var card = document.getElementById(id);
     if(card){
       card.classList.toggle('expanded');
+    }
+  };
+
+  // ===== YouTube视频播放 =====
+  window.playYouTube = function(cardId, videoId){
+    var card = document.getElementById(cardId);
+    if(!card) return;
+    // 停止其他正在播放的动画视频
+    Object.keys(videoTimers || {}).forEach(function(vid){
+      if(vid !== cardId) stopVideo(vid);
+    });
+    card.classList.remove('finished');
+    card.classList.add('playing');
+    var container = document.getElementById('yt_' + cardId);
+    if(container && !container.innerHTML){
+      container.innerHTML = '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
     }
   };
 

@@ -127,10 +127,16 @@ body {
 .vc-detail .vd-narration { font-size:12px; color:#4a5568; line-height:1.7; padding-left:10px; border-left:3px solid var(--solve-color); }
 
 /* ===== 动画视频播放器 ===== */
-.vc-player { display:none; height:220px; background:#0a0a14; position:relative; overflow:hidden; }
+.vc-player { display:none; height:220px; background:linear-gradient(135deg,#0a0e1a 0%,#0d1b2e 30%,#1a0a2e 60%,#0a1635 100%); position:relative; overflow:hidden; }
+.vc-player::before { content:''; position:absolute; top:-20%; left:-10%; width:60%; height:80%; background:radial-gradient(ellipse at center,rgba(0,102,255,0.15) 0%,transparent 70%); animation:vc-glow1 6s ease-in-out infinite alternate; pointer-events:none; z-index:0; }
+.vc-player::after { content:''; position:absolute; bottom:-20%; right:-10%; width:60%; height:80%; background:radial-gradient(ellipse at center,rgba(200,16,46,0.12) 0%,transparent 70%); animation:vc-glow2 6s ease-in-out infinite alternate; pointer-events:none; z-index:0; }
+@keyframes vc-glow1 { 0%{transform:translate(0,0) scale(1);opacity:0.6;} 100%{transform:translate(10px,10px) scale(1.2);opacity:1;} }
+@keyframes vc-glow2 { 0%{transform:translate(0,0) scale(1);opacity:0.5;} 100%{transform:translate(-10px,-10px) scale(1.2);opacity:0.9;} }
+.vc-player .vc-star { position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; opacity:0.3; animation:vc-twinkle 3s ease-in-out infinite alternate; pointer-events:none; z-index:1; }
+@keyframes vc-twinkle { 0%{opacity:0.1;} 100%{opacity:0.5;} }
 .video-card.playing .vc-player { display:block; }
 .video-card.playing .vc-thumb { display:none; }
-.vc-screen { width:100%; height:100%; position:relative; overflow:hidden; }
+.vc-screen { width:100%; height:100%; position:relative; overflow:hidden; z-index:2; }
 .vc-screen .scene { position:absolute; inset:0; display:flex; flex-direction:column; opacity:0; transition:opacity 0.4s; }
 .vc-screen .scene.active { opacity:1; }
 /* 模拟手机界面 */
@@ -172,7 +178,7 @@ body {
 .vc-progress-bar { position:absolute; bottom:0; left:0; right:0; height:4px; background:rgba(255,255,255,0.15); z-index:45; }
 .vc-progress-fill { height:100%; width:0%; background:var(--brand-red); transition:width 0.1s linear; }
 /* 时间显示 */
-.vc-time { position:absolute; top:6px; right:8px; color:rgba(255,255,255,0.6); font-size:10px; z-index:45; }
+.vc-time { position:absolute; top:6px; left:8px; color:rgba(255,255,255,0.6); font-size:10px; z-index:45; }
 /* 重播按钮 */
 .vc-replay { display:none; position:absolute; inset:0; background:rgba(10,10,20,0.85); align-items:center; justify-content:center; flex-direction:column; z-index:60; }
 .video-card.finished .vc-replay { display:flex; }
@@ -185,8 +191,19 @@ body {
 .vc-fullscreen-btn:active { background:rgba(255,255,255,0.3); }
 .vc-fullscreen-btn svg { width:16px; height:16px; }
 
+/* 语音解说按钮 */
+.vc-voice-btn { position:absolute; top:6px; right:42px; width:28px; height:28px; border-radius:6px; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:50; color:#fff; transition:all 0.2s; }
+.vc-voice-btn:active { background:rgba(255,255,255,0.3); }
+.vc-voice-btn.on { background:rgba(200,16,46,0.6); }
+.vc-voice-btn svg { width:16px; height:16px; }
+.vc-voice-btn .vc-voice-wave { display:none; }
+.vc-voice-btn.on .vc-voice-wave { display:block; }
+.vc-voice-btn.on .vc-voice-icon { display:none; }
+
 /* 全屏模式 */
-.vc-player.fullscreen { position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh; z-index:99999; display:block !important; background:#0a0a14; }
+.vc-player.fullscreen { position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh; z-index:99999; display:block !important; background:linear-gradient(135deg,#0a0e1a 0%,#0d1b2e 30%,#1a0a2e 60%,#0a1635 100%); }
+.vc-player.fullscreen::before { content:''; top:-10%; left:-5%; width:50%; height:70%; }
+.vc-player.fullscreen::after { content:''; bottom:-10%; right:-5%; width:50%; height:70%; }
 .vc-player.fullscreen .vc-screen { display:flex; align-items:center; justify-content:center; }
 .vc-player.fullscreen .mock-phone { width:280px; height:360px; }
 .vc-player.fullscreen .mock-nav { height:32px; font-size:12px; }
@@ -213,14 +230,16 @@ body {
 .vc-player.fullscreen .vc-subtitle { font-size:20px; bottom:40px; }
 .vc-player.fullscreen .vc-subtitle .vs-key { font-size:16px; padding:3px 12px; }
 .vc-player.fullscreen .vc-progress-bar { height:6px; }
-.vc-player.fullscreen .vc-time { font-size:14px; top:12px; right:44px; }
+.vc-player.fullscreen .vc-time { font-size:14px; top:12px; left:12px; }
 .vc-player.fullscreen .vc-cursor { width:24px; height:24px; }
 .vc-player.fullscreen .vc-replay-btn { width:64px; height:64px; }
 .vc-player.fullscreen .vc-replay-text { font-size:16px; }
 .vc-player.fullscreen .vc-fullscreen-btn { top:12px; right:12px; width:36px; height:36px; }
 .vc-player.fullscreen .vc-fullscreen-btn svg { width:22px; height:22px; }
+.vc-player.fullscreen .vc-voice-btn { top:12px; right:56px; width:36px; height:36px; }
+.vc-player.fullscreen .vc-voice-btn svg { width:22px; height:22px; }
 /* 全屏遮罩（防止背景滚动） */
-.vc-overlay { display:none; position:fixed; inset:0; background:#0a0a14; z-index:99998; }
+.vc-overlay { display:none; position:fixed; inset:0; background:linear-gradient(135deg,#0a0e1a 0%,#0d1b2e 30%,#1a0a2e 60%,#0a1635 100%); z-index:99998; }
 .vc-overlay.show { display:block; }
 /* 查看详细方案按钮 */
 .vc-plan-toggle { padding:10px 14px; text-align:center; font-size:12px; color:var(--tech-blue); cursor:pointer; border-top:1px solid var(--border-light); background:#fff; }
@@ -338,6 +357,10 @@ body {
           <div class="vc-player" id="player_videoOverview">
             <div class="vc-screen" id="screen_videoOverview"></div>
             <div class="vc-subtitle" id="sub_videoOverview"></div>
+            <div class="vc-voice-btn" id="voice_videoOverview" onclick="toggleVoice('videoOverview')">
+              <div class="vc-voice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></div>
+              <div class="vc-voice-wave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07" class="wave-anim"/></svg></div>
+            </div>
             <div class="vc-fullscreen-btn" onclick="toggleFullscreen('videoOverview')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
             </div>
@@ -491,6 +514,10 @@ body {
           <div class="vc-player" id="player_videoFeature">
             <div class="vc-screen" id="screen_videoFeature"></div>
             <div class="vc-subtitle" id="sub_videoFeature"></div>
+            <div class="vc-voice-btn" id="voice_videoFeature" onclick="toggleVoice('videoFeature')">
+              <div class="vc-voice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></div>
+              <div class="vc-voice-wave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07" class="wave-anim"/></svg></div>
+            </div>
             <div class="vc-fullscreen-btn" onclick="toggleFullscreen('videoFeature')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
             </div>
@@ -662,6 +689,10 @@ body {
           <div class="vc-player" id="player_videoInnovation">
             <div class="vc-screen" id="screen_videoInnovation"></div>
             <div class="vc-subtitle" id="sub_videoInnovation"></div>
+            <div class="vc-voice-btn" id="voice_videoInnovation" onclick="toggleVoice('videoInnovation')">
+              <div class="vc-voice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></div>
+              <div class="vc-voice-wave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07" class="wave-anim"/></svg></div>
+            </div>
             <div class="vc-fullscreen-btn" onclick="toggleFullscreen('videoInnovation')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
             </div>
@@ -825,6 +856,60 @@ body {
   var videoTimers = {};
   var cursorSvg = '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M0 0l4 14 2-6 6-2z" fill="#fff" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
+  // ===== 语音解说 =====
+  var voiceEnabled = {};
+  var videoNarration = {
+    videoOverview: [
+      '这是比亚迪宋Ultra EV，全球首款B级闪充SUV。',
+      '闪充技术，9分钟就能从10%充到97%，喝杯咖啡的功夫就满了。',
+      '续航710公里，从上海满电出发到武汉，中途不用充电。',
+      '轴距2840毫米，B级大五座，后排坐三个人也不挤。',
+      '全系标配TBC爆胎稳行和云辇-C智能悬架，高速爆胎也能稳住。',
+      '15.19万起，闪充时代来了。'
+    ],
+    videoFeature: [
+      '续航710公里，上班通勤两周充一次电就够了。',
+      '9分钟闪充，在服务区喝杯咖啡的时间就充满了。',
+      '轴距2840毫米，后排坐三个人完全不挤。',
+      'TBC爆胎稳行系统，高速上爆胎也能稳稳控制住。',
+      '自动泊车，窄车位也能轻松停进去。',
+      '座椅通风，夏天开车后背干爽不流汗。'
+    ],
+    videoInnovation: [
+      '营销创新体验，不只是看参数，更是体验车怎么融入生活。',
+      '切换到四川话，介绍立刻就亲切了，巴适得很。',
+      '选一条露营路线，看看外放电在营地怎么用。',
+      '710公里续航加上外放电，露营说走就走。'
+    ]
+  };
+
+  window.toggleVoice = function(id){
+    var btn = document.getElementById('voice_' + id);
+    if(!btn) return;
+    voiceEnabled[id] = !voiceEnabled[id];
+    if(voiceEnabled[id]){
+      btn.classList.add('on');
+    } else {
+      btn.classList.remove('on');
+      // 停止当前语音
+      if(window.speechSynthesis) speechSynthesis.cancel();
+    }
+  };
+
+  function speakNarration(id, sceneIndex){
+    if(!voiceEnabled[id]) return;
+    if(!window.speechSynthesis) return;
+    // 停止之前的语音
+    speechSynthesis.cancel();
+    var narrations = videoNarration[id];
+    if(!narrations || !narrations[sceneIndex]) return;
+    var utter = new SpeechSynthesisUtterance(narrations[sceneIndex]);
+    utter.lang = 'zh-CN';
+    utter.rate = 1.0;
+    utter.pitch = 1.0;
+    speechSynthesis.speak(utter);
+  }
+
   window.playVideo = function(id){
     var card = document.getElementById(id);
     if(!card) return;
@@ -857,6 +942,7 @@ body {
           (scene.cursor.tap ? '<div class="vc-cursor tap">' + cursorSvg + '</div>' : cursorSvg) +
           '</div></div>';
         subEl.innerHTML = scene.sub;
+        speakNarration(id, i);
       }, elapsed);
       timers.push(t1);
 
@@ -900,6 +986,7 @@ body {
       videoTimers[id].forEach(function(t){ clearTimeout(t); });
       delete videoTimers[id];
     }
+    if(window.speechSynthesis) speechSynthesis.cancel();
     var screen = document.getElementById('screen_' + id);
     var prog = document.getElementById('progress_' + id);
     var time = document.getElementById('time_' + id);

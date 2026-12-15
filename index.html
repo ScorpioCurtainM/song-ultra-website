@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>宋Ultra 智能营销助手</title>
+<style>
+:root {
+  --brand-red: #C8102E;
+  --brand-red-light: #e63950;
+  --tech-blue: #0066FF;
+  --tech-blue-light: #00B4D8;
+  --solve-color: #00B894;
+  --solve-bg: #E8FBF5;
+  --bg-gray: #F2F3F7;
+  --card-white: #FFFFFF;
+  --text-dark: #1D1D2B;
+  --text-gray: #6C7280;
+  --text-light: #9CA3AF;
+  --border-light: #EDEFF3;
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.06);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  background: var(--bg-gray); color: var(--text-dark); min-height:100vh;
+}
+.phone-frame {
+  width: 100%; max-width: 600px; margin: 0 auto;
+  height: 100vh; height: 100dvh;
+  background: var(--bg-gray); position: relative;
+  display:flex; flex-direction:column;
+  box-shadow: 0 0 30px rgba(0,0,0,0.08);
+}
+.notch { display:none; }
+.status-bar { display:none; }
+
+/* 导航栏 */
+.nav-bar {
+  height: 48px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  position:relative; z-index:800;
+  font-size:17px; font-weight:600; color:#fff;
+}
+.nav-bar.light { color:#fff; background:transparent; position:absolute; top:0; left:0; right:0; }
+
+/* 内容区域 */
+.content-area { flex:1; overflow-y:auto; overflow-x:hidden; position:relative; -webkit-overflow-scrolling:touch; }
+.content-area::-webkit-scrollbar { display:none; }
+.tab-page { display:none; }
+.tab-page.active { display:block; animation: fadeInUp 0.4s ease; }
+@keyframes fadeInUp { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+
+/* 封面区 */
+.hero-section {
+  position:relative;
+  background: linear-gradient(160deg, #0a1635 0%, #122a5c 35%, #1e4078 60%, #0066FF 100%);
+  padding: 0 0 20px; overflow:hidden;
+}
+.hero-cover { width:100%; position:relative; overflow:hidden; }
+.hero-cover img { width:100%; display:block; }
+.hero-tag {
+  display:inline-flex; align-items:center; gap:4px; margin: 12px 20px 0;
+  padding: 4px 10px; background: rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.2); border-radius:20px;
+  font-size:11px; color:#bcd0ff;
+}
+.hero-title { margin: 8px 20px 0; font-size:24px; font-weight:800; color:#fff; }
+.hero-subtitle { margin: 4px 20px 0; font-size:13px; color:#8fa8d8; }
+
+/* 通用 */
+.section { padding: 20px 16px 12px; }
+.section-title { font-size:18px; font-weight:700; color:var(--text-dark); display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.section-title .title-bar { width:4px; height:18px; border-radius:2px; background:var(--brand-red); }
+.card { background:var(--card-white); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:var(--shadow-card); }
+
+/* 功能入口卡片 */
+.feature-entry {
+  display:flex; align-items:center; gap:14px;
+  background:#fff; border-radius:14px; padding:16px;
+  margin-bottom:12px; box-shadow:var(--shadow-card);
+  cursor:pointer; transition:transform 0.15s;
+}
+.feature-entry:active { transform:scale(0.98); }
+.fe-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+.fe-text { flex:1; }
+.fe-title { font-size:15px; font-weight:700; color:var(--text-dark); }
+.fe-desc { font-size:12px; color:var(--text-gray); margin-top:2px; }
+.fe-arrow { color:var(--text-light); font-size:20px; }
+
+/* 价格卡片 */
+.price-card { background:linear-gradient(135deg,#C8102E,#e63950); border-radius:14px; padding:18px 16px; margin-bottom:12px; color:#fff; box-shadow:0 4px 16px rgba(200,16,46,0.25); }
+.price-card .pc-label { font-size:12px; opacity:0.8; }
+.price-card .pc-price { font-size:28px; font-weight:800; margin:2px 0; }
+.price-card .pc-price small { font-size:14px; font-weight:600; }
+.price-card .pc-range { font-size:12px; opacity:0.85; }
+
+/* 车辆特征卡片 */
+.feat-card { background:#fff; border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:var(--shadow-card); }
+.feat-card .fc-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.feat-card .fc-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+.feat-card .fc-title { font-size:15px; font-weight:700; }
+.feat-card .fc-scene { font-size:11px; color:var(--brand-red); font-weight:600; background:#FFEBEE; padding:2px 8px; border-radius:10px; }
+.feat-card .fc-desc { font-size:13px; color:var(--text-gray); line-height:1.65; }
+.feat-card .fc-life { margin-top:8px; padding:10px 12px; background:#F5F7FA; border-radius:8px; font-size:12px; color:#4a5568; line-height:1.6; }
+
+/* 视频卡片 */
+.video-card { background:#fff; border-radius:14px; overflow:hidden; margin-bottom:12px; box-shadow:var(--shadow-card); }
+.vc-thumb { height:130px; position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.vc-play { width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,0.92); display:flex; align-items:center; justify-content:center; box-shadow:0 2px 12px rgba(0,0,0,0.25); transition:transform 0.2s; }
+.vc-play:active { transform:scale(0.9); }
+.vc-play svg { margin-left:3px; }
+.vc-duration { position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.65); color:#fff; font-size:11px; padding:2px 8px; border-radius:10px; }
+.vc-info { padding:12px 14px; }
+.vc-title { font-size:14px; font-weight:700; color:var(--text-dark); }
+.vc-desc { font-size:12px; color:var(--text-gray); margin-top:2px; }
+.vc-tags { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+.vc-tag { font-size:10px; padding:2px 8px; border-radius:10px; }
+.vc-tag.status { background:#FFF3E0; color:#E65100; }
+.vc-tag.module { background:#E8F0FF; color:var(--tech-blue); }
+.vc-detail { display:none; padding:14px; background:#FAFBFC; border-top:1px solid var(--border-light); }
+.video-card.expanded .vc-detail { display:block; animation:fadeInUp 0.3s; }
+.vc-detail .vd-section { margin-bottom:10px; }
+.vc-detail .vd-label { font-size:11px; font-weight:700; color:var(--tech-blue); margin-bottom:3px; }
+.vc-detail .vd-text { font-size:12px; color:var(--text-gray); line-height:1.7; }
+.vc-detail .vd-narration { font-size:12px; color:#4a5568; line-height:1.7; padding-left:10px; border-left:3px solid var(--solve-color); }
+
+/* ===== 动画视频播放器 ===== */
+.vc-player { display:none; height:220px; background:#0a0a14; position:relative; overflow:hidden; }
+.video-card.playing .vc-player { display:block; }
+.video-card.playing .vc-thumb { display:none; }
+.vc-screen { width:100%; height:100%; position:relative; overflow:hidden; }
+.vc-screen .scene { position:absolute; inset:0; display:flex; flex-direction:column; opacity:0; transition:opacity 0.4s; }
+.vc-screen .scene.active { opacity:1; }
+/* 模拟手机界面 */
+.mock-phone { width:160px; height:200px; margin:auto; background:#F2F3F7; border-radius:12px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.4); position:relative; }
+.mock-nav { height:20px; background:linear-gradient(135deg,#0a1635,#0066FF); display:flex; align-items:center; justify-content:center; color:#fff; font-size:8px; font-weight:600; }
+.mock-body { flex:1; padding:6px; overflow:hidden; }
+.mock-card { background:#fff; border-radius:6px; padding:5px 7px; margin-bottom:4px; font-size:7px; color:#333; }
+.mock-card .mc-title { font-weight:700; font-size:8px; margin-bottom:2px; }
+.mock-card .mc-desc { color:#888; font-size:6px; }
+.mock-tabbar { height:18px; background:#fff; display:flex; border-top:1px solid #eee; }
+.mock-tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:6px; color:#999; }
+.mock-tab.active { color:var(--brand-red); }
+.mock-tab .mt-icon { font-size:9px; margin-bottom:1px; }
+.mock-hero { height:40px; background:linear-gradient(135deg,#0a1635,#0066FF); border-radius:6px; margin-bottom:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:8px; font-weight:700; }
+.mock-opt { display:inline-block; padding:2px 6px; border:1.5px solid #ddd; border-radius:4px; font-size:6px; margin:1px; color:#666; }
+.mock-opt.sel { border-color:var(--tech-blue); background:#E8F0FF; color:var(--tech-blue); }
+.mock-btn { background:var(--tech-blue); color:#fff; text-align:center; padding:3px; border-radius:4px; font-size:7px; font-weight:600; margin-top:3px; }
+.mock-result { background:#E8FBF5; border-radius:6px; padding:5px 7px; font-size:7px; }
+.mock-result .mr-ver { font-weight:700; color:var(--solve-color); font-size:8px; }
+.mock-dialect { display:flex; gap:3px; margin-bottom:3px; }
+.mock-dialect .md-tab { padding:2px 5px; border-radius:3px; font-size:6px; background:#eee; color:#666; }
+.mock-dialect .md-tab.active { background:var(--brand-red); color:#fff; }
+.mock-route { background:#fff; border-radius:4px; padding:4px 6px; margin-bottom:3px; font-size:6px; }
+.mock-route .mr-name { font-weight:700; font-size:7px; color:#333; }
+.mock-feat { display:flex; align-items:center; gap:4px; padding:3px; background:#fff; border-radius:4px; margin-bottom:3px; }
+.mock-feat .mf-icon { font-size:10px; }
+.mock-feat .mf-text { font-size:6px; }
+.mock-feat .mf-text strong { font-size:7px; display:block; color:#333; }
+.mock-feat .mf-text span { color:#888; }
+/* 光标 */
+.vc-cursor { position:absolute; width:16px; height:16px; z-index:50; transition:left 0.6s ease, top 0.6s ease; pointer-events:none; }
+.vc-cursor svg { width:100%; height:100%; filter:drop-shadow(0 1px 3px rgba(0,0,0,0.5)); }
+.vc-cursor.tap { animation:tapPulse 0.3s; }
+@keyframes tapPulse { 0%{transform:scale(1);} 50%{transform:scale(0.7);} 100%{transform:scale(1);} }
+/* 字幕 */
+.vc-subtitle { position:absolute; bottom:24px; left:0; right:0; text-align:center; color:#fff; font-size:13px; font-weight:600; text-shadow:0 1px 4px rgba(0,0,0,0.8); padding:0 16px; z-index:40; }
+.vc-subtitle .vs-key { display:inline-block; background:rgba(200,16,46,0.85); padding:2px 8px; border-radius:4px; margin:0 3px; font-size:11px; }
+/* 进度条 */
+.vc-progress-bar { position:absolute; bottom:0; left:0; right:0; height:4px; background:rgba(255,255,255,0.15); z-index:45; }
+.vc-progress-fill { height:100%; width:0%; background:var(--brand-red); transition:width 0.1s linear; }
+/* 时间显示 */
+.vc-time { position:absolute; top:6px; right:8px; color:rgba(255,255,255,0.6); font-size:10px; z-index:45; }
+/* 重播按钮 */
+.vc-replay { display:none; position:absolute; inset:0; background:rgba(10,10,20,0.85); align-items:center; justify-content:center; flex-direction:column; z-index:60; }
+.video-card.finished .vc-replay { display:flex; }
+.vc-replay-btn { width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center; cursor:pointer; margin-bottom:8px; }
+.vc-replay-btn:active { transform:scale(0.9); }
+.vc-replay-text { color:#fff; font-size:12px; }
+/* 查看详细方案按钮 */
+.vc-plan-toggle { padding:10px 14px; text-align:center; font-size:12px; color:var(--tech-blue); cursor:pointer; border-top:1px solid var(--border-light); background:#fff; }
+.vc-plan-toggle:active { background:#f5f5f5; }
+.vc-plan-toggle .vpt-arrow { display:inline-block; transition:transform 0.3s; margin-left:4px; }
+.video-card.expanded .vc-plan-toggle .vpt-arrow { transform:rotate(180deg); }
+
+/* 方言切换 */
+.dialect-tabs { display:flex; gap:0; margin-bottom:14px; background:#eee; border-radius:10px; padding:3px; }
+.dialect-tab { flex:1; text-align:center; padding:8px 4px; font-size:12px; font-weight:600; color:var(--text-gray); border-radius:8px; cursor:pointer; transition:all 0.2s; }
+.dialect-tab.active { background:#fff; color:var(--brand-red); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.dialect-content { display:none; }
+.dialect-content.active { display:block; animation:fadeInUp 0.3s; }
+.dc-card { background:#fff; border-radius:14px; padding:16px; box-shadow:var(--shadow-card); }
+.dc-flag { font-size:28px; margin-bottom:6px; }
+.dc-name { font-size:14px; font-weight:700; color:var(--text-dark); margin-bottom:8px; }
+.dc-text { font-size:13px; color:var(--text-gray); line-height:1.75; }
+.dc-text strong { color:var(--brand-red); }
+
+/* 路线卡片 */
+.route-card { background:#fff; border-radius:14px; overflow:hidden; margin-bottom:12px; box-shadow:var(--shadow-card); }
+.route-banner { height:80px; display:flex; align-items:center; justify-content:center; font-size:32px; position:relative; }
+.route-body { padding:14px; }
+.route-name { font-size:15px; font-weight:700; color:var(--text-dark); }
+.route-info { font-size:12px; color:var(--text-gray); margin-top:2px; }
+.route-feature { margin-top:8px; display:inline-block; font-size:11px; background:#E8F0FF; color:var(--tech-blue); padding:3px 10px; border-radius:10px; }
+.route-desc { font-size:12px; color:var(--text-gray); line-height:1.65; margin-top:8px; }
+
+/* 底部TabBar */
+.tab-bar { height:62px; flex-shrink:0; background:#fff; border-top:0.5px solid var(--border-light); display:flex; align-items:center; justify-content:space-around; box-shadow:0 -2px 12px rgba(0,0,0,0.04); }
+.tab-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; transition:all 0.2s; }
+.tab-item .ti-icon { width:26px; height:26px; display:flex; align-items:center; justify-content:center; color:var(--text-light); transition:all 0.2s; }
+.tab-item .ti-label { font-size:10px; color:var(--text-light); transition:all 0.2s; }
+.tab-item.active .ti-icon { color:var(--brand-red); transform:scale(1.1); }
+.tab-item.active .ti-label { color:var(--brand-red); font-weight:600; }
+
+/* 动画 */
+.fade-in { opacity:0; transform:translateY(16px); transition:opacity 0.5s ease, transform 0.5s ease; }
+.fade-in.visible { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- 导航栏 -->
+  <div class="nav-bar light" id="navBar">
+    <span>宋Ultra 智能营销助手</span>
+  </div>
+
+  <!-- 内容区域 -->
+  <div class="content-area" id="contentArea">
+
+    <!-- ======== Tab 1: 首页 ======== -->
+    <div class="tab-page active" data-tab="0">
+      <div class="hero-section">
+        <div class="hero-cover">
+          <img src="cover.png" alt="比亚迪宋 Ultra EV" />
+        </div>
+        <div class="hero-tag">比亚迪王朝 · 中型SUV · 2026款</div>
+        <div class="hero-title">宋 Ultra 智能营销助手</div>
+        <div class="hero-subtitle">不只是一台车，更是一个帮你了解车型、体验生活的智能工具</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><div class="title-bar"></div>功能入口</div>
+
+        <div class="feature-entry" data-jump="1">
+          <div class="fe-icon" style="background:#FFEBEE;">🚗</div>
+          <div class="fe-text">
+            <div class="fe-title">车辆特点</div>
+            <div class="fe-desc">每个特点都对应一个生活场景，告诉你"这功能对你有什么用"</div>
+          </div>
+          <div class="fe-arrow">›</div>
+        </div>
+
+        <div class="feature-entry" data-jump="2">
+          <div class="fe-icon" style="background:#E0F2F1;">🏕️</div>
+          <div class="fe-text">
+            <div class="fe-title">营销创新体验</div>
+            <div class="fe-desc">方言介绍、露营路线、地方特色——看车如何融入真实生活</div>
+          </div>
+          <div class="fe-arrow">›</div>
+        </div>
+      </div>
+
+      <!-- 价格速览 -->
+      <div class="section" style="padding-top:0;">
+        <div class="section-title"><div class="title-bar"></div>价格速览</div>
+        <div class="price-card">
+          <div class="pc-label">指导价</div>
+          <div class="pc-price"><small>￥</small>12.99<small>万起</small></div>
+          <div class="pc-range">DM-i 插混版 12.99~15.99万 ｜ EV 纯电版 15.19~17.99万</div>
+        </div>
+      </div>
+
+      <!-- 网站总览视频 -->
+      <div class="section" style="padding-top:0;">
+        <div class="section-title"><div class="title-bar"></div>网站总览视频</div>
+
+        <div class="video-card" id="videoOverview">
+          <div class="vc-thumb" style="background:linear-gradient(135deg,#0a1635,#0066FF);" onclick="playVideo('videoOverview')">
+            <div class="vc-play">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="vc-duration">约45秒</div>
+          </div>
+          <div class="vc-info">
+            <div class="vc-title">网站总览：一分钟看懂这个工具能做什么</div>
+            <div class="vc-desc">从首页进入各个功能，展示一次完整的用户操作流程</div>
+            <div class="vc-tags">
+              <span class="vc-tag module">首页模块</span>
+              <span class="vc-tag status">动画演示</span>
+            </div>
+          </div>
+          <div class="vc-player" id="player_videoOverview">
+            <div class="vc-screen" id="screen_videoOverview"></div>
+            <div class="vc-subtitle" id="sub_videoOverview"></div>
+            <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoOverview"></div></div>
+            <div class="vc-time" id="time_videoOverview">0:00</div>
+            <div class="vc-replay">
+              <div class="vc-replay-btn" onclick="playVideo('videoOverview')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+              </div>
+              <div class="vc-replay-text">点击重播</div>
+            </div>
+          </div>
+          <div class="vc-plan-toggle" onclick="togglePlan('videoOverview')">
+            查看视频拍摄方案 <span class="vpt-arrow">▼</span>
+          </div>
+          <div class="vc-detail">
+            <div class="vd-section">
+              <div class="vd-label">视频目的</div>
+              <div class="vd-text">让用户一眼看清网站能做什么、每个功能在哪、怎么用。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">画面内容（按时间顺序）</div>
+              <div class="vd-text">
+                0-10秒：首页全貌——封面图片 + 两个功能入口卡片<br>
+                10-25秒：点击"车辆特点"，展示特征卡片和场景说明<br>
+                25-45秒：点击"营销创新"，展示方言切换和露营路线
+              </div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">操作动作</div>
+              <div class="vd-text">手指点击底部Tab切换页面；点击功能入口卡片跳转；在体验页切换方言、查看露营路线。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">旁白（自然、简短）</div>
+              <div class="vd-narration">"打开这个工具，首页就能看到两个核心功能。点'车辆特点'，每个配置都配了生活场景说明，告诉你这功能对你有什么用。再点'营销创新'，用方言看车、查露营路线，看车怎么融入真实生活。一分钟，了解这台车。"</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">字幕关键词</div>
+              <div class="vd-text">两大功能 ｜ 车辆特点 ｜ 方言看车 ｜ 露营路线</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">需要展示的结果</div>
+              <div class="vd-text">用户从"不知道选哪个版本"到"拿到明确推荐"的完整闭环。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">所需素材</div>
+              <div class="vd-text">网站界面录屏（手机端或桌面端均可），配合后期字幕和旁白。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">注意事项</div>
+              <div class="vd-text">录制时确保网络通畅、页面加载完整再开始操作；每个页面停留2-3秒让观众看清内容。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Tab 2: 车辆 ======== -->
+    <div class="tab-page" data-tab="1">
+      <div class="hero-section" style="padding-bottom:16px;">
+        <div class="hero-cover">
+          <img src="cover.png" alt="比亚迪宋 Ultra EV" />
+        </div>
+        <div class="hero-tag">车辆特点 · 每个配置都对应一个生活场景</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><div class="title-bar"></div>六个特点，六种生活</div>
+
+        <!-- 特点1：续航 -->
+        <div class="feat-card fade-in">
+          <div class="fc-head">
+            <div class="fc-icon" style="background:#E8F0FF;">🛣️</div>
+            <div>
+              <div class="fc-title">续航长，日常不焦虑</div>
+              <div class="fc-scene">通勤场景</div>
+            </div>
+          </div>
+          <div class="fc-desc">纯电版最长710公里，按每天上下班50公里算，充一次能跑近两周。插混版满油满电综合续航1845公里，跨城自驾中途不用找桩。</div>
+          <div class="fc-life">📅 周一满电出门，周五到家还剩两成电，周末不用专门找充电桩。</div>
+        </div>
+
+        <!-- 特点2：充电 -->
+        <div class="feat-card fade-in">
+          <div class="fc-head">
+            <div class="fc-icon" style="background:#FFF3E0;">⚡</div>
+            <div>
+              <div class="fc-title">充电快，喝杯咖啡就满</div>
+              <div class="fc-scene">充电场景</div>
+            </div>
+          </div>
+          <div class="fc-desc">800V高压平台（就是一种超快充电技术），10%充到97%只要9分钟。在高速服务区上个洗手间、买杯咖啡的功夫，电量基本回满。</div>
+          <div class="fc-life">☕ 服务区停车9分钟，买完咖啡出来，续航多了四五百公里。</div>
+        </div>
+
+        <!-- 特点3：空间 -->
+        <div class="feat-card fade-in">
+          <div class="fc-head">
+            <div class="fc-icon" style="background:#E8F5E9;">📏</div>
+            <div>
+              <div class="fc-title">空间大，全家坐得舒服</div>
+              <div class="fc-scene">家庭出行</div>
+            </div>
+          </div>
+          <div class="fc-desc">轴距2840毫米（比很多同级车都长），后排地台是平的，坐三个人中间的人不憋脚。后备厢最大1659升，露营帐篷、折叠桌椅随便装。</div>
+          <div class="fc-life">👨‍👩‍👧‍👦 一家五口出行，后排坐三个大人不挤腿，后备厢塞满装备还有余。</div>
+        </div>
+
+        <!-- 特点4：安全 -->
+        <div class="feat-card fade-in">
+          <div class="fc-head">
+            <div class="fc-icon" style="background:#FFEBEE;">🛡️</div>
+            <div>
+              <div class="fc-title">安全配置，高速也安心</div>
+              <div class="fc-scene">高速行驶</div>
+            </div>
+          </div>
+          <div class="fc-desc">TBC高速爆胎稳行系统（就是高速上轮胎爆了，车也不会失控打转），三电系统终身保修（首任车主），整车包修6年或15万公里。</div>
+          <div class="fc-life">🛣️ 高速上120码开着，万一爆胎了车也能稳稳停住，不用慌。</div>
+        </div>
+
+        <!-- 特点5：智驾 -->
+        <div class="feat-card fade-in">
+          <div class="fc-head">
+            <div class="fc-icon" style="background:#F3E5F5;">🤖</div>
+            <div>
+              <div class="fc-title">智能驾驶辅助，停车不头疼</div>
+              <div class="fc-scene">停车 / 拥堵</div>
+            </div>
+          </div>
+          <div class="fc-desc">可选激光雷达智驾系统（就是车顶装一个能精确感知路况的设备），支持城市领航辅助。窄路会车、侧方停车都能帮你一把方向。</div>
+          <div class="fc-life">🅿️ 商场地下车库窄车位，开启自动泊车，松手就能停进去。</div>
+        </div>
+
+        <!-- 特点6：舒适 -->
+        <div class="feat-card fade-in">
+          <div class="fc-head">
+            <div class="fc-icon" style="background:#E0F2F1;">💆</div>
+            <div>
+              <div class="fc-title">舒适性配置，坐进去就放松</div>
+              <div class="fc-scene">日常乘坐</div>
+            </div>
+          </div>
+          <div class="fc-desc">座椅通风加热（夏天不烫屁股、冬天不冰屁股），多层静音工艺（关上车门外面吵闹声小一大截），15.6英寸旋转大屏（看导航看视频都方便）。</div>
+          <div class="fc-life">🌡️ 大夏天开车，座椅通风一开，后背干爽不流汗。</div>
+        </div>
+      </div>
+
+      <!-- 车辆特征视频 -->
+      <div class="section" style="padding-top:0;">
+        <div class="section-title"><div class="title-bar"></div>车辆特征视频</div>
+
+        <div class="video-card" id="videoFeature">
+          <div class="vc-thumb" style="background:linear-gradient(135deg,#b71c1c,#e65100);" onclick="playVideo('videoFeature')">
+            <div class="vc-play">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="vc-duration">约50秒</div>
+          </div>
+          <div class="vc-info">
+            <div class="vc-title">每个特点对应一个生活场景</div>
+            <div class="vc-desc">通勤、充电、家庭出行、高速、停车、日常乘坐——六个场景演示</div>
+            <div class="vc-tags">
+              <span class="vc-tag module">车辆模块</span>
+              <span class="vc-tag status">动画演示</span>
+            </div>
+          </div>
+          <div class="vc-player" id="player_videoFeature">
+            <div class="vc-screen" id="screen_videoFeature"></div>
+            <div class="vc-subtitle" id="sub_videoFeature"></div>
+            <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoFeature"></div></div>
+            <div class="vc-time" id="time_videoFeature">0:00</div>
+            <div class="vc-replay">
+              <div class="vc-replay-btn" onclick="playVideo('videoFeature')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+              </div>
+              <div class="vc-replay-text">点击重播</div>
+            </div>
+          </div>
+          <div class="vc-plan-toggle" onclick="togglePlan('videoFeature')">
+            查看视频拍摄方案 <span class="vpt-arrow">▼</span>
+          </div>
+          <div class="vc-detail">
+            <div class="vd-section">
+              <div class="vd-label">视频目的</div>
+              <div class="vd-text">让用户看到"这个配置在真实生活里有什么用"，而不是只看参数表。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">画面内容（按时间顺序）</div>
+              <div class="vd-text">
+                0-8秒：通勤场景——早晨出门，电量92%，字幕"710km续航，两周充一次"<br>
+                8-16秒：充电场景——服务区停车，买咖啡，字幕"9分钟，10%到97%"<br>
+                16-25秒：家庭出行——一家五口上车，后排全景，字幕"2840mm轴距，坐三人不挤"<br>
+                25-33秒：高速行驶——高速画面，字幕"TBC爆胎稳行，120码也稳"<br>
+                33-42秒：停车——窄车位自动泊车，字幕"激光雷达，自动入位"<br>
+                42-50秒：日常——座椅通风开启，字幕"通风加热，夏天不流汗"
+              </div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">操作动作</div>
+              <div class="vd-text">在网站车辆页面上滑动浏览六个特征卡片；每个卡片停留时配合对应的场景图片或动画切换。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">旁白（自然、简短）</div>
+              <div class="vd-narration">"续航710公里，上班两周不用充。充电9分钟，服务区喝杯咖啡就满了。后排坐三个人不挤腿，2840轴距不是白给的。高速爆胎也能稳住，TBC系统不是摆设。窄车位自动泊车，松手就停进去。夏天座椅通风一开，后背干爽。这些不是参数，是你每天都能用到的东西。"</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">字幕关键词</div>
+              <div class="vd-text">两周充一次 ｜ 9分钟满电 ｜ 坐三人不挤 ｜ 爆胎也稳 ｜ 自动泊车 ｜ 通风不流汗</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">需要展示的结果</div>
+              <div class="vd-text">用户看完后能说出"这车的XX功能在我XX场景下有用"。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">所需素材</div>
+              <div class="vd-text">网站特征卡片录屏；配图可用车型官方图、生活场景照片（通勤、充电站、家庭出行、高速、停车场）；无实拍时用页面动画和图标切换。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">注意事项</div>
+              <div class="vd-text">每个场景不超过8秒，节奏要快；不要逐条念参数，只说"对用户有什么用"。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== Tab 3: 体验 ======== -->
+    <div class="tab-page" data-tab="2">
+      <div class="hero-section" style="background:linear-gradient(160deg,#0a3d2e,#0d5240,#00B894);padding-bottom:20px;">
+        <div class="hero-tag">🏕️ 营销创新体验</div>
+        <div class="hero-title">车不只是展厅里的展品</div>
+        <div class="hero-subtitle">方言介绍、露营路线、地方特色——看车如何融入真实生活</div>
+      </div>
+
+      <!-- 方言介绍 -->
+      <div class="section">
+        <div class="section-title"><div class="title-bar"></div>方言看车</div>
+        <div style="font-size:12px; color:var(--text-gray); margin:-8px 0 14px 12px; line-height:1.5;">用方言介绍车型，让不同地方的用户听得亲切。方言不是装饰，而是降低理解门槛、拉近距离的方式。</div>
+
+        <div class="dialect-tabs" id="dialectTabs">
+          <div class="dialect-tab active" data-dialect="putonghua">普通话</div>
+          <div class="dialect-tab" data-dialect="sichuan">四川话</div>
+          <div class="dialect-tab" data-dialect="dongbei">东北话</div>
+          <div class="dialect-tab" data-dialect="yue">粤语</div>
+        </div>
+
+        <div class="dialect-content active" data-dialect="putonghua">
+          <div class="dc-card">
+            <div class="dc-flag">普通话</div>
+            <div class="dc-name">标准版介绍</div>
+            <div class="dc-text">这辆车充电<strong>9分钟</strong>就能从10%充到97%，续航最长<strong>710公里</strong>，按每天上下班50公里算，两周充一次就够了。车内轴距<strong>2840毫米</strong>，后排坐三个人不挤腿。高速上就算爆胎，TBC系统也能稳住车身不失控。十几万的价格，中型SUV的空间和配置，性价比很高。</div>
+          </div>
+        </div>
+
+        <div class="dialect-content" data-dialect="sichuan">
+          <div class="dc-card">
+            <div class="dc-flag">🐼</div>
+            <div class="dc-name">四川话版</div>
+            <div class="dc-text">这车巴适得很！充电<strong>9分钟</strong>就搞醒豁了，续航710公里跑起不歇气。按每天上下班50公里算嘛，两周充一次都够了。车里头宽得很，轴距2840毫米，后头坐三个人脚都不打挤。高速上就算轮胎爆了，那个TBC系统都能把车稳起，不得拐。十几万块钱就买个中型SUV，安逸得很嘛！</div>
+          </div>
+        </div>
+
+        <div class="dialect-content" data-dialect="dongbei">
+          <div class="dc-card">
+            <div class="dc-flag">❄️</div>
+            <div class="dc-name">东北话版</div>
+            <div class="dc-text">这车老带劲了！充电<strong>9分钟</strong>就妥妥的，续航710公里开起来那叫一个稳当。一天上下班50公里的话，两周充一回就够，贼省心。车里头敞亮，轴距2840毫米，后排坐仨人一点不挤巴。高速上就算轮胎爆了，那TBC系统也能把车控住，不带跑偏的。十几万买个中型SUV，这买卖划算！</div>
+          </div>
+        </div>
+
+        <div class="dialect-content" data-dialect="yue">
+          <div class="dc-card">
+            <div class="dc-flag">🦁</div>
+            <div class="dc-name">粤语版</div>
+            <div class="dc-text">呢部车好正！充电<strong>9分钟</strong>就搞掂，续航710公里跑唔停。每日上下班50公里嘅话，两个礼拜充一次都得，好省心。车内好阔落，轴距2840毫米，后排坐三个人都唔逼。高速公路就算爆胎，个TBC系统都可以稳住架车唔失控。十几万买部中型SUV，好抵！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 露营路线 -->
+      <div class="section" style="padding-top:0;">
+        <div class="section-title"><div class="title-bar"></div>露营试驾路线</div>
+        <div style="font-size:12px; color:var(--text-gray); margin:-8px 0 14px 12px; line-height:1.5;">把车辆特点融入真实出行路线，用户选一条路线就能看到这辆车在路途中的实际表现。</div>
+
+        <div class="route-card fade-in">
+          <div class="route-banner" style="background:linear-gradient(135deg,#2E7D32,#66BB6A);">🌳</div>
+          <div class="route-body">
+            <div class="route-name">城市周边露营（约50公里）</div>
+            <div class="route-info">市区出发 → 郊外营地 · 半天往返</div>
+            <div class="route-feature">展示 VTOL 外放电功能</div>
+            <div class="route-desc">到了营地，打开充电口插上转接头，车上就能接电磁炉、电烤架、投影仪。VTOL外放电6.6千瓦（相当于家用插座功率的3倍），一桌火锅加露天电影同时开都没问题。</div>
+          </div>
+        </div>
+
+        <div class="route-card fade-in">
+          <div class="route-banner" style="background:linear-gradient(135deg,#5D4037,#8D6E63);">⛰️</div>
+          <div class="route-body">
+            <div class="route-name">山区自驾路线（约200公里）</div>
+            <div class="route-info">城市 → 山区景区 · 一天往返</div>
+            <div class="route-feature">展示 云辇-C 智能悬架</div>
+            <div class="route-desc">山路弯多坡陡，云辇-C悬架（就是底盘能根据路况自动调软硬）会实时调节。过弯时车身不侧倾，走碎石路不颠。到达山顶观景台，还能用外放电功能烧壶热水泡茶。</div>
+          </div>
+        </div>
+
+        <div class="route-card fade-in">
+          <div class="route-banner" style="background:linear-gradient(135deg,#1565C0,#42A5F5);">🌊</div>
+          <div class="route-body">
+            <div class="route-name">跨城海滨路线（约500公里）</div>
+            <div class="route-info">出发城市 → 海滨城市 · 周末两日</div>
+            <div class="route-feature">展示 续航 + 闪充</div>
+            <div class="route-desc">710公里续航满电出发，中途不用充电直达海滨。返程时在高速服务区闪充9分钟（喝杯咖啡的功夫），电量从10%充到97%，继续上路。全程不用排队等充电桩。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 营销创新视频 -->
+      <div class="section" style="padding-top:0;">
+        <div class="section-title"><div class="title-bar"></div>创新体验视频</div>
+
+        <div class="video-card" id="videoInnovation">
+          <div class="vc-thumb" style="background:linear-gradient(135deg,#0a3d2e,#00B894);" onclick="playVideo('videoInnovation')">
+            <div class="vc-play">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="vc-duration">约50秒</div>
+          </div>
+          <div class="vc-info">
+            <div class="vc-title">周末带家人去景区：一次完整的体验流程</div>
+            <div class="vc-desc">用户选择路线、查看车辆特点、获得AI推荐、方言介绍增强亲和力</div>
+            <div class="vc-tags">
+              <span class="vc-tag module">体验模块</span>
+              <span class="vc-tag status">动画演示</span>
+            </div>
+          </div>
+          <div class="vc-player" id="player_videoInnovation">
+            <div class="vc-screen" id="screen_videoInnovation"></div>
+            <div class="vc-subtitle" id="sub_videoInnovation"></div>
+            <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoInnovation"></div></div>
+            <div class="vc-time" id="time_videoInnovation">0:00</div>
+            <div class="vc-replay">
+              <div class="vc-replay-btn" onclick="playVideo('videoInnovation')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+              </div>
+              <div class="vc-replay-text">点击重播</div>
+            </div>
+          </div>
+          <div class="vc-plan-toggle" onclick="togglePlan('videoInnovation')">
+            查看视频拍摄方案 <span class="vpt-arrow">▼</span>
+          </div>
+          <div class="vc-detail">
+            <div class="vd-section">
+              <div class="vd-label">视频目的</div>
+              <div class="vd-text">展示营销创新的实际效果——方言、路线推荐如何帮助用户了解车辆并做出选择。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">画面内容（按时间顺序）</div>
+              <div class="vd-text">
+                0-10秒：用户打开"营销创新体验"页面，看到方言切换和露营路线<br>
+                10-20秒：切换到四川话版介绍，字幕标出方言关键词，旁白用四川话念<br>
+                20-35秒：用户选择"城市周边露营"路线，展开看VTOL外放电的说明<br>
+                35-50秒：展示车辆特点在露营场景中的实际作用，字幕"710km+外放电，周末露营说走就走"
+              </div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">操作动作</div>
+              <div class="vd-text">点击方言标签切换；点击路线卡片查看详情；查看车辆特点在露营场景中的实际作用。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">旁白（自然、简短）</div>
+              <div class="vd-narration">"不只是看参数。切换到四川话，介绍立刻亲切了。选一条露营路线，能看到外放电在营地的实际用法。710公里续航跑到营地中途不用充电，外放电接电磁炉煮火锅。车不是展厅里的摆设，是你生活的一部分。"</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">字幕关键词</div>
+              <div class="vd-text">方言看车 ｜ 露营路线 ｜ 外放电实测 ｜ 说走就走</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">需要展示的结果</div>
+              <div class="vd-text">用户通过方言和路线体验，从"了解参数"到"想象自己用车的生活场景"，并做出购买决策。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">所需素材</div>
+              <div class="vd-text">网站体验页面录屏；方言旁白需请对应方言母语者录制；露营场景可用实拍或图片；路线说明用页面内容。</div>
+            </div>
+            <div class="vd-section">
+              <div class="vd-label">注意事项</div>
+              <div class="vd-text">方言不是搞笑表演，要自然流畅、准确传达车辆信息；路线展示要突出"车辆特点在路途中的实际作用"，不是旅游攻略。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 底部 TabBar -->
+  <div class="tab-bar">
+    <div class="tab-item active" data-tab="0">
+      <div class="ti-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+      </div>
+      <div class="ti-label">首页</div>
+    </div>
+    <div class="tab-item" data-tab="1">
+      <div class="ti-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6.5 17v-5l3-3h5l3 3v5"/><circle cx="8" cy="20" r="1.5" fill="currentColor"/><circle cx="16" cy="20" r="1.5" fill="currentColor"/></svg>
+      </div>
+      <div class="ti-label">车辆</div>
+    </div>
+    <div class="tab-item" data-tab="2">
+      <div class="ti-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      </div>
+      <div class="ti-label">体验</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ===== Tab 切换 =====
+  var tabItems = document.querySelectorAll('.tab-item');
+  var tabPages = document.querySelectorAll('.tab-page');
+  var contentArea = document.getElementById('contentArea');
+  var navBar = document.getElementById('navBar');
+
+  function switchTab(idx){
+    tabItems.forEach(function(t){ t.classList.remove('active'); });
+    var target = document.querySelector('.tab-item[data-tab="'+idx+'"]');
+    if(target) target.classList.add('active');
+    tabPages.forEach(function(p){ p.classList.remove('active'); });
+    var page = document.querySelector('.tab-page[data-tab="'+idx+'"]');
+    if(page){
+      page.classList.add('active');
+      contentArea.scrollTop = 0;
+      triggerFadeIn(page);
+    }
+  }
+
+  tabItems.forEach(function(item){
+    item.addEventListener('click', function(){
+      switchTab(parseInt(item.getAttribute('data-tab')));
+    });
+  });
+
+  // 功能入口卡片跳转
+  document.querySelectorAll('.feature-entry[data-jump]').forEach(function(entry){
+    entry.addEventListener('click', function(){
+      switchTab(parseInt(entry.getAttribute('data-jump')));
+    });
+  });
+
+  // ===== 方言切换 =====
+  document.querySelectorAll('.dialect-tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var d = tab.getAttribute('data-dialect');
+      document.querySelectorAll('.dialect-tab').forEach(function(t){ t.classList.remove('active'); });
+      tab.classList.add('active');
+      document.querySelectorAll('.dialect-content').forEach(function(c){ c.classList.remove('active'); });
+      var target = document.querySelector('.dialect-content[data-dialect="'+d+'"]');
+      if(target) target.classList.add('active');
+    });
+  });
+
+  // ===== 视频播放器 =====
+  var videoScenes = {
+    // ---- 视频1：网站总览 ----
+    videoOverview: [
+      { dur:3000, html:'<div class="mock-phone"><div class="mock-nav">宋Ultra 智能营销助手</div><div class="mock-body"><div class="mock-hero">封面图</div><div class="mock-card"><div class="mc-title">🚗 车辆特点</div><div class="mc-desc">六个配置对应六种生活</div></div><div class="mock-card"><div class="mc-title">🗺️ 营销创新</div><div class="mc-desc">方言看车+露营路线</div></div></div><div class="mock-tabbar"><div class="mock-tab active"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:45,tap:true}, sub:'首页<span class="vs-key">两大功能</span>一目了然' },
+      { dur:3000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🛣️</div><div class="mf-text"><strong>续航710km</strong><span>通勤两周充一次</span></div></div><div class="mock-feat"><div class="mf-icon">⚡</div><div class="mf-text"><strong>9分钟闪充</strong><span>喝杯咖啡就满</span></div></div><div class="mock-feat"><div class="mf-icon">👨‍👩‍👧</div><div class="mf-text"><strong>轴距2840mm</strong><span>后排坐三人不挤</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'车辆特点 · 每个配置对应<span class="vs-key">生活场景</span>' },
+      { dur:3000, html:'<div class="mock-phone"><div class="mock-nav">营销创新</div><div class="mock-body"><div class="mock-dialect"><div class="md-tab">普通话</div><div class="md-tab active">四川话</div><div class="md-tab">粤语</div></div><div class="mock-card"><div class="mc-title">露营路线</div><div class="mc-desc">外放电接电磁炉煮火锅</div></div><div class="mock-route"><div class="mr-name">城市周边露营</div>VTOL 6.6kW外放电</div><div class="mock-route"><div class="mr-name">景区试驾</div>云辇-C悬架山路稳</div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab active"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'<span class="vs-key">方言看车</span> · <span class="vs-key">露营路线</span> · 说走就走' }
+    ],
+    // ---- 视频2：车辆特征 ----
+    videoFeature: [
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🛣️</div><div class="mf-text"><strong>续航710km</strong><span>通勤场景</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:false}, sub:'续航710km · 上班<span class="vs-key">两周充一次</span>' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">⚡</div><div class="mf-text"><strong>9分钟闪充</strong><span>充电场景</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:false}, sub:'<span class="vs-key">9分钟闪充</span> · 喝杯咖啡就满' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">👨‍👩‍👧</div><div class="mf-text"><strong>轴距2840mm</strong><span>家庭出行</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:false}, sub:'轴距2840mm · 后排<span class="vs-key">坐三人不挤</span>' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🛡️</div><div class="mf-text"><strong>TBC爆胎稳行</strong><span>高速行驶</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:false}, sub:'TBC爆胎稳行 · 高速<span class="vs-key">也安心</span>' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🅿️</div><div class="mf-text"><strong>自动泊车</strong><span>停车场景</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:true}, sub:'自动泊车 · 窄车位<span class="vs-key">轻松停</span>' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🌬️</div><div class="mf-text"><strong>座椅通风</strong><span>日常乘坐</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:false}, sub:'座椅通风 · 夏天<span class="vs-key">不流汗</span>' }
+    ],
+    // ---- 视频3：营销创新 ----
+    videoInnovation: [
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">营销创新</div><div class="mock-body"><div class="mock-dialect"><div class="md-tab active">普通话</div><div class="md-tab">四川话</div><div class="md-tab">东北话</div><div class="md-tab">粤语</div></div><div class="mock-card"><div class="mc-title">方言看车</div><div class="mc-desc">用家乡话介绍车型</div></div><div class="mock-card"><div class="mc-title">露营路线</div><div class="mc-desc">外放电接电磁炉</div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab active"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:30,y:25,tap:false}, sub:'不只是看参数 · 体验<span class="vs-key">车融入生活</span>' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">营销创新</div><div class="mock-body"><div class="mock-dialect"><div class="md-tab">普通话</div><div class="md-tab active">四川话</div><div class="md-tab">东北话</div><div class="md-tab">粤语</div></div><div class="mock-card"><div class="mc-title" style="color:var(--brand-red);">"这车巴适得很！"</div><div class="mc-desc">续航710公里跑长途莫得问题</div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab active"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:28,y:22,tap:true}, sub:'<span class="vs-key">方言看车</span> · 介绍更亲切' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">营销创新</div><div class="mock-body"><div class="mock-route" style="border:2px solid var(--solve-color);"><div class="mr-name">📍 城市周边露营</div><div style="font-size:6px;color:#888;">VTOL 6.6kW外放电 · 云辇-C悬架</div></div><div class="mock-route"><div class="mr-name">📍 景区试驾路线</div><div style="font-size:6px;color:#888;">山路体验操控</div></div><div class="mock-card"><div class="mc-title">⚡ 外放电实测</div><div class="mc-desc">营地接电磁炉煮火锅</div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab active"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:30,tap:true}, sub:'<span class="vs-key">露营路线</span> · 外放电接电磁炉' },
+      { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">营销创新</div><div class="mock-body"><div class="mock-card" style="border:2px solid var(--solve-color);"><div class="mc-title">🏕️ 露营实景</div><div class="mc-desc">外放电接电磁炉煮火锅</div></div><div class="mock-card"><div class="mc-title">⚡ VTOL 6.6kW</div><div class="mc-desc">营地用电不用带发电机</div></div><div class="mock-card"><div class="mc-title">🛣️ 710km续航</div><div class="mc-desc">跨城到营地中途不充电</div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab active"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'710km+外放电 · <span class="vs-key">露营说走就走</span>' }
+    ]
+  };
+
+  var videoTimers = {};
+  var cursorSvg = '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M0 0l4 14 2-6 6-2z" fill="#fff" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+  window.playVideo = function(id){
+    var card = document.getElementById(id);
+    if(!card) return;
+    // 停止其他正在播放的视频
+    Object.keys(videoTimers).forEach(function(vid){
+      if(vid !== id) stopVideo(vid);
+    });
+    // 重置当前卡片
+    stopVideo(id);
+    card.classList.remove('finished');
+    card.classList.add('playing');
+
+    var scenes = videoScenes[id];
+    if(!scenes) return;
+    var screen = document.getElementById('screen_' + id);
+    var subEl = document.getElementById('sub_' + id);
+    var progEl = document.getElementById('progress_' + id);
+    var timeEl = document.getElementById('time_' + id);
+    var totalDur = scenes.reduce(function(s,c){ return s + c.dur; }, 0);
+    var elapsed = 0;
+    var timers = [];
+    videoTimers[id] = timers;
+
+    scenes.forEach(function(scene, i){
+      // 渲染场景
+      var t1 = setTimeout(function(){
+        if(!videoTimers[id]) return; // 已停止
+        screen.innerHTML = '<div class="scene active">' + scene.html +
+          '<div class="vc-cursor" style="left:' + scene.cursor.x + '%;top:' + scene.cursor.y + '%">' +
+          (scene.cursor.tap ? '<div class="vc-cursor tap">' + cursorSvg + '</div>' : cursorSvg) +
+          '</div></div>';
+        subEl.innerHTML = scene.sub;
+      }, elapsed);
+      timers.push(t1);
+
+      // 更新进度条（在场景播放期间逐步推进）
+      var steps = Math.max(2, Math.floor(scene.dur / 100));
+      for(var s=0; s<steps; s++){
+        var t2 = setTimeout(function(){
+          if(!videoTimers[id]) return;
+          var e = 0;
+          for(var k=0; k<=i; k++) e += scenes[k].dur;
+          var partial = (s+1)/steps * scene.dur;
+          var curr = e - scene.dur + partial;
+          var pct = Math.min(100, curr/totalDur*100);
+          progEl.style.width = pct + '%';
+          var sec = Math.floor(curr/1000);
+          timeEl.textContent = '0:' + (sec<10?'0'+sec:sec);
+        }, elapsed + s * (scene.dur/steps));
+        timers.push(t2);
+      }
+      elapsed += scene.dur;
+    });
+
+    // 播放结束
+    var tEnd = setTimeout(function(){
+      if(!videoTimers[id]) return;
+      progEl.style.width = '100%';
+      var totalSec = Math.floor(totalDur/1000);
+      timeEl.textContent = '0:' + (totalSec<10?'0'+totalSec:totalSec);
+      card.classList.remove('playing');
+      card.classList.add('finished');
+      delete videoTimers[id];
+    }, totalDur + 200);
+    timers.push(tEnd);
+  };
+
+  function stopVideo(id){
+    var card = document.getElementById(id);
+    if(!card) return;
+    card.classList.remove('playing', 'finished');
+    if(videoTimers[id]){
+      videoTimers[id].forEach(function(t){ clearTimeout(t); });
+      delete videoTimers[id];
+    }
+    var screen = document.getElementById('screen_' + id);
+    var prog = document.getElementById('progress_' + id);
+    var time = document.getElementById('time_' + id);
+    var sub = document.getElementById('sub_' + id);
+    if(screen) screen.innerHTML = '';
+    if(prog) prog.style.width = '0%';
+    if(time) time.textContent = '0:00';
+    if(sub) sub.innerHTML = '';
+  }
+
+  window.togglePlan = function(id){
+    var card = document.getElementById(id);
+    if(card){
+      card.classList.toggle('expanded');
+    }
+  };
+
+  // ===== 淡入动画 =====
+  function triggerFadeIn(container){
+    if(!container) return;
+    var items = container.querySelectorAll('.fade-in');
+    items.forEach(function(el){ el.classList.remove('visible'); });
+    requestAnimationFrame(function(){
+      items.forEach(function(el, i){
+        setTimeout(function(){ el.classList.add('visible'); }, i * 100);
+      });
+    });
+  }
+
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1, root: contentArea });
+    document.querySelectorAll('.fade-in').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.fade-in').forEach(function(el){ el.classList.add('visible'); });
+  }
+
+  triggerFadeIn(document.querySelector('.tab-page.active'));
+})();
+</script>
+</body>
+</html>

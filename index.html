@@ -251,8 +251,25 @@ body {
 .vc-player-real { display:none; position:relative; background:#000; }
 .video-card.playing .vc-player-real { display:block; }
 .vc-player-real video { width:100%; height:auto; display:block; min-height:300px; max-height:600px; object-fit:cover; background:#000; }
-.vc-player-real.fullscreen { position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh; z-index:99999; display:block !important; background:#000; }
-.vc-player-real.fullscreen video { width:100vw; height:100vh; height:100dvh; max-height:100vh; max-width:100vw; object-fit:cover; }
+
+/* 全屏模式：模糊背景 + 前景完整视频 */
+.vc-player-real.fullscreen {
+  position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh;
+  z-index:99999; display:block !important;
+  background:#000; overflow:hidden;
+}
+.vc-player-real.fullscreen .vc-video-bg {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:140%; height:140%; object-fit:cover;
+  filter:blur(30px) brightness(0.5);
+  z-index:1;
+}
+.vc-player-real.fullscreen .vc-video-main {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  max-width:100vw; max-height:100vh; width:auto; height:auto;
+  object-fit:contain; z-index:2;
+}
+.vc-player-real.fullscreen .vc-fullscreen-btn { z-index:10; }
 
 /* 方言切换 */
 .dialect-tabs { display:flex; gap:0; margin-bottom:14px; background:#eee; border-radius:10px; padding:3px; }
@@ -362,7 +379,8 @@ body {
             </div>
           </div>
           <div class="vc-player-real" id="player_videoOverview">
-            <video id="video_videoOverview" src="promo.mp4" preload="metadata" playsinline webkit-playsinline controls></video>
+            <video class="vc-video-bg" id="videobg_videoOverview" src="promo.mp4" preload="metadata" playsinline muted></video>
+            <video class="vc-video-main" id="video_videoOverview" src="promo.mp4" preload="metadata" playsinline webkit-playsinline controls></video>
             <div class="vc-fullscreen-btn" onclick="toggleFullscreenReal('videoOverview')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
             </div>
@@ -982,6 +1000,7 @@ body {
     var card = document.getElementById(id);
     if(!card) return;
     var video = document.getElementById('video_' + id);
+    var videoBg = document.getElementById('videobg_' + id);
     if(!video) return;
     // 停止其他视频
     Object.keys(videoTimers).forEach(function(vid){
@@ -990,38 +1009,59 @@ body {
     if(card.classList.contains('playing')){
       // 正在播放，暂停
       video.pause();
+      if(videoBg) videoBg.pause();
       card.classList.remove('playing');
     } else {
       card.classList.add('playing');
       video.play();
+      if(videoBg){
+        videoBg.currentTime = video.currentTime;
+        videoBg.play();
+      }
     }
     // 视频结束时
     video.onended = function(){
       card.classList.remove('playing');
       card.classList.add('finished');
+      if(videoBg) videoBg.pause();
     };
+    // 同步背景视频
+    if(videoBg){
+      video.addEventListener('timeupdate', function(){
+        if(videoBg && Math.abs(videoBg.currentTime - video.currentTime) > 0.3){
+          videoBg.currentTime = video.currentTime;
+        }
+      });
+    }
   };
 
   window.toggleFullscreenReal = function(id){
     var player = document.getElementById('player_' + id);
     var video = document.getElementById('video_' + id);
+    var videoBg = document.getElementById('videobg_' + id);
     if(!player || !video) return;
     var isFs = player.classList.contains('fullscreen');
     if(isFs){
+      // 退出全屏
       player.classList.remove('fullscreen');
       document.body.style.overflow = '';
     } else {
-      // 尝试原生全屏
-      if(video.requestFullscreen){
-        video.requestFullscreen();
-      } else if(video.webkitRequestFullscreen){
-        video.webkitRequestFullscreen();
-      } else if(video.webkitEnterFullscreen){
-        video.webkitEnterFullscreen();
-      } else {
-        // CSS全屏备用方案
-        player.classList.add('fullscreen');
-        document.body.style.overflow = 'hidden';
+      // 使用CSS全屏（支持模糊背景+完整视频）
+      player.classList.add('fullscreen');
+      document.body.style.overflow = 'hidden';
+      // 如果还没开始播放，自动开始
+      if(!player.closest('.video-card').classList.contains('playing')){
+        player.closest('.video-card').classList.add('playing');
+        video.play();
+        if(videoBg){
+          videoBg.currentTime = video.currentTime;
+          videoBg.play();
+        }
+        video.onended = function(){
+          player.closest('.video-card').classList.remove('playing');
+          player.closest('.video-card').classList.add('finished');
+          if(videoBg) videoBg.pause();
+        };
       }
     }
   };

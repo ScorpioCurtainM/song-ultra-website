@@ -179,6 +179,49 @@ body {
 .vc-replay-btn { width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center; cursor:pointer; margin-bottom:8px; }
 .vc-replay-btn:active { transform:scale(0.9); }
 .vc-replay-text { color:#fff; font-size:12px; }
+
+/* 全屏按钮 */
+.vc-fullscreen-btn { position:absolute; top:6px; right:8px; width:28px; height:28px; border-radius:6px; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:50; color:#fff; transition:background 0.2s; }
+.vc-fullscreen-btn:active { background:rgba(255,255,255,0.3); }
+.vc-fullscreen-btn svg { width:16px; height:16px; }
+
+/* 全屏模式 */
+.vc-player.fullscreen { position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh; z-index:99999; display:block !important; background:#0a0a14; }
+.vc-player.fullscreen .vc-screen { display:flex; align-items:center; justify-content:center; }
+.vc-player.fullscreen .mock-phone { width:280px; height:360px; }
+.vc-player.fullscreen .mock-nav { height:32px; font-size:12px; }
+.vc-player.fullscreen .mock-body { padding:10px; }
+.vc-player.fullscreen .mock-card { padding:8px 10px; margin-bottom:6px; font-size:11px; }
+.vc-player.fullscreen .mock-card .mc-title { font-size:13px; }
+.vc-player.fullscreen .mock-card .mc-desc { font-size:10px; }
+.vc-player.fullscreen .mock-tabbar { height:28px; }
+.vc-player.fullscreen .mock-tab { font-size:10px; }
+.vc-player.fullscreen .mock-tab .mt-icon { font-size:14px; }
+.vc-player.fullscreen .mock-hero { height:64px; font-size:13px; }
+.vc-player.fullscreen .mock-opt { padding:3px 10px; font-size:10px; }
+.vc-player.fullscreen .mock-btn { padding:5px; font-size:11px; }
+.vc-player.fullscreen .mock-result { padding:8px 10px; font-size:11px; }
+.vc-player.fullscreen .mock-result .mr-ver { font-size:13px; }
+.vc-player.fullscreen .mock-dialect .md-tab { padding:3px 8px; font-size:10px; }
+.vc-player.fullscreen .mock-route { padding:6px 10px; margin-bottom:5px; font-size:10px; }
+.vc-player.fullscreen .mock-route .mr-name { font-size:12px; }
+.vc-player.fullscreen .mock-feat { padding:5px 8px; margin-bottom:5px; }
+.vc-player.fullscreen .mock-feat .mf-icon { font-size:16px; }
+.vc-player.fullscreen .mock-feat .mf-text { font-size:10px; }
+.vc-player.fullscreen .mock-feat .mf-text strong { font-size:12px; }
+.vc-player.fullscreen .mock-feat .mf-text span { font-size:10px; }
+.vc-player.fullscreen .vc-subtitle { font-size:20px; bottom:40px; }
+.vc-player.fullscreen .vc-subtitle .vs-key { font-size:16px; padding:3px 12px; }
+.vc-player.fullscreen .vc-progress-bar { height:6px; }
+.vc-player.fullscreen .vc-time { font-size:14px; top:12px; right:44px; }
+.vc-player.fullscreen .vc-cursor { width:24px; height:24px; }
+.vc-player.fullscreen .vc-replay-btn { width:64px; height:64px; }
+.vc-player.fullscreen .vc-replay-text { font-size:16px; }
+.vc-player.fullscreen .vc-fullscreen-btn { top:12px; right:12px; width:36px; height:36px; }
+.vc-player.fullscreen .vc-fullscreen-btn svg { width:22px; height:22px; }
+/* 全屏遮罩（防止背景滚动） */
+.vc-overlay { display:none; position:fixed; inset:0; background:#0a0a14; z-index:99998; }
+.vc-overlay.show { display:block; }
 /* 查看详细方案按钮 */
 .vc-plan-toggle { padding:10px 14px; text-align:center; font-size:12px; color:var(--tech-blue); cursor:pointer; border-top:1px solid var(--border-light); background:#fff; }
 .vc-plan-toggle:active { background:#f5f5f5; }
@@ -295,6 +338,9 @@ body {
           <div class="vc-player" id="player_videoOverview">
             <div class="vc-screen" id="screen_videoOverview"></div>
             <div class="vc-subtitle" id="sub_videoOverview"></div>
+            <div class="vc-fullscreen-btn" onclick="toggleFullscreen('videoOverview')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
+            </div>
             <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoOverview"></div></div>
             <div class="vc-time" id="time_videoOverview">0:00</div>
             <div class="vc-replay">
@@ -445,6 +491,9 @@ body {
           <div class="vc-player" id="player_videoFeature">
             <div class="vc-screen" id="screen_videoFeature"></div>
             <div class="vc-subtitle" id="sub_videoFeature"></div>
+            <div class="vc-fullscreen-btn" onclick="toggleFullscreen('videoFeature')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
+            </div>
             <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoFeature"></div></div>
             <div class="vc-time" id="time_videoFeature">0:00</div>
             <div class="vc-replay">
@@ -613,6 +662,9 @@ body {
           <div class="vc-player" id="player_videoInnovation">
             <div class="vc-screen" id="screen_videoInnovation"></div>
             <div class="vc-subtitle" id="sub_videoInnovation"></div>
+            <div class="vc-fullscreen-btn" onclick="toggleFullscreen('videoInnovation')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
+            </div>
             <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoInnovation"></div></div>
             <div class="vc-time" id="time_videoInnovation">0:00</div>
             <div class="vc-replay">
@@ -862,6 +914,35 @@ body {
     var card = document.getElementById(id);
     if(card){
       card.classList.toggle('expanded');
+    }
+  };
+
+  // ===== 全屏切换 =====
+  var fsOverlay = null;
+  window.toggleFullscreen = function(id){
+    var player = document.getElementById('player_' + id);
+    if(!player) return;
+    var isFs = player.classList.contains('fullscreen');
+    if(isFs){
+      // 退出全屏
+      player.classList.remove('fullscreen');
+      if(fsOverlay){ fsOverlay.classList.remove('show'); }
+      document.body.style.overflow = '';
+    } else {
+      // 进入全屏
+      if(!fsOverlay){
+        fsOverlay = document.createElement('div');
+        fsOverlay.className = 'vc-overlay';
+        document.body.appendChild(fsOverlay);
+      }
+      fsOverlay.classList.add('show');
+      player.classList.add('fullscreen');
+      document.body.style.overflow = 'hidden';
+      // 如果视频还没开始播放，自动播放
+      var card = document.getElementById(id);
+      if(card && !card.classList.contains('playing') && !card.classList.contains('finished')){
+        playVideo(id);
+      }
     }
   };
 

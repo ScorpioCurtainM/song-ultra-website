@@ -185,10 +185,6 @@ body {
 .vc-plan-toggle .vpt-arrow { display:inline-block; transition:transform 0.3s; margin-left:4px; }
 .video-card.expanded .vc-plan-toggle .vpt-arrow { transform:rotate(180deg); }
 
-/* YouTube嵌入 */
-.vc-youtube { width:100%; height:100%; display:flex; }
-.vc-youtube iframe { width:100%; height:100%; border:0; }
-
 /* 方言切换 */
 .dialect-tabs { display:flex; gap:0; margin-bottom:14px; background:#eee; border-radius:10px; padding:3px; }
 .dialect-tab { flex:1; text-align:center; padding:8px 4px; font-size:12px; font-weight:600; color:var(--text-gray); border-radius:8px; cursor:pointer; transition:all 0.2s; }
@@ -282,22 +278,31 @@ body {
         <div class="section-title"><div class="title-bar"></div>网站总览视频</div>
 
         <div class="video-card" id="videoOverview">
-          <div class="vc-thumb" style="background:url('https://img.youtube.com/vi/HFz_iUzpiWg/hqdefault.jpg') center/cover #0a1635;" onclick="playYouTube('videoOverview', 'HFz_iUzpiWg')">
+          <div class="vc-thumb" style="background:linear-gradient(135deg,#0a1635,#0066FF);" onclick="playVideo('videoOverview')">
             <div class="vc-play">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M8 5v14l11-7z"/></svg>
             </div>
-            <div class="vc-duration">宣传片</div>
+            <div class="vc-duration">约45秒</div>
           </div>
           <div class="vc-info">
             <div class="vc-title">比亚迪宋Ultra 宣传片</div>
             <div class="vc-desc">直观展示宋Ultra EV外观、内饰和核心卖点，简洁明了</div>
             <div class="vc-tags">
               <span class="vc-tag module">首页模块</span>
-              <span class="vc-tag status">官方宣传片</span>
+              <span class="vc-tag status">动画演示</span>
             </div>
           </div>
           <div class="vc-player" id="player_videoOverview">
-            <div class="vc-youtube" id="yt_videoOverview"></div>
+            <div class="vc-screen" id="screen_videoOverview"></div>
+            <div class="vc-subtitle" id="sub_videoOverview"></div>
+            <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoOverview"></div></div>
+            <div class="vc-time" id="time_videoOverview">0:00</div>
+            <div class="vc-replay">
+              <div class="vc-replay-btn" onclick="playVideo('videoOverview')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+              </div>
+              <div class="vc-replay-text">点击重播</div>
+            </div>
           </div>
           <div class="vc-plan-toggle" onclick="togglePlan('videoOverview')">
             查看视频拍摄方案 <span class="vpt-arrow">▼</span>
@@ -308,20 +313,19 @@ body {
               <div class="vd-text">直观展示宋Ultra EV的外观设计、内饰配置和核心卖点，让用户一眼了解这台车。</div>
             </div>
             <div class="vd-section">
-              <div class="vd-label">视频来源</div>
-              <div class="vd-text">YouTube 比亚迪宋Ultra EV 车型宣传视频，嵌入网页直接播放。</div>
-            </div>
-            <div class="vd-section">
-              <div class="vd-label">画面内容</div>
+              <div class="vd-label">画面内容（按时间顺序）</div>
               <div class="vd-text">
-                外观展示：前脸设计、车身侧面线条、贯穿式尾灯<br>
-                内饰展示：15.6英寸旋转大屏、B级大五座空间、女王副驾<br>
-                核心卖点：9分钟闪充、710km续航、云辇-C悬架、天神之眼B智驾
+                0-7秒：车型登场——宋Ultra EV正面外观，字幕"全球首款B级闪充SUV"<br>
+                7-14秒：闪充演示——充电桩插入，电量从10%快速上升，字幕"9分钟，10%充到97%"<br>
+                14-21秒：续航展示——地图路线从上海到武汉，字幕"710km续航，跨城直达"<br>
+                21-28秒：空间展示——车内全景，后排大五座，字幕"2840mm轴距，坐三人不挤"<br>
+                28-35秒：安全配置——高速行驶画面，字幕"TBC爆胎稳行，云辇-C悬架"<br>
+                35-45秒：总结——车辆多角度展示，字幕"15.19万起，闪充时代来了"
               </div>
             </div>
             <div class="vd-section">
               <div class="vd-label">注意事项</div>
-              <div class="vd-text">视频来自YouTube嵌入播放，如遇网络问题无法加载，可尝试使用科学上网工具访问。</div>
+              <div class="vd-text">视频为网页内动画演示，不依赖外部视频平台，任何浏览器均可直接播放。如需替换为实拍宣传片，可将视频文件放入项目目录并用HTML5 video标签嵌入。</div>
             </div>
           </div>
         </div>
@@ -739,6 +743,15 @@ body {
 
   // ===== 视频播放器 =====
   var videoScenes = {
+    // ---- 视频1：宋Ultra宣传片 ----
+    videoOverview: [
+      { dur:3500, html:'<div class="mock-phone" style="background:#0a1635;"><div class="mock-nav" style="background:transparent;">宋Ultra EV</div><div class="mock-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:24px;margin-bottom:4px;">🚗</div><div style="font-size:9px;font-weight:800;color:#fff;">宋Ultra EV</div><div style="font-size:6px;color:#8fa8d8;margin-top:2px;">全球首款B级闪充SUV</div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'宋Ultra EV · <span class="vs-key">全球首款B级闪充SUV</span>' },
+      { dur:3500, html:'<div class="mock-phone" style="background:#0a1635;"><div class="mock-nav" style="background:transparent;">闪充演示</div><div class="mock-body"><div style="text-align:center;font-size:20px;margin-bottom:4px;">⚡</div><div style="background:#1a2a4e;border-radius:6px;padding:6px;text-align:center;"><div style="font-size:7px;color:#8fa8d8;">电量</div><div style="font-size:14px;font-weight:800;color:#00B4D8;">10% → 97%</div><div style="font-size:7px;color:#fff;font-weight:600;">9分钟</div></div><div style="font-size:6px;color:#6a7a9a;text-align:center;margin-top:4px;">喝杯咖啡的功夫就满了</div></div></div>', cursor:{x:50,y:55,tap:true}, sub:'<span class="vs-key">9分钟闪充</span> · 10%到97%' },
+      { dur:3500, html:'<div class="mock-phone" style="background:#0a1635;"><div class="mock-nav" style="background:transparent;">续航展示</div><div class="mock-body"><div style="text-align:center;font-size:18px;margin-bottom:4px;">🛣️</div><div style="font-size:14px;font-weight:800;color:#fff;text-align:center;">710 km</div><div style="font-size:6px;color:#8fa8d8;text-align:center;">CLTC纯电续航</div><div style="margin-top:6px;background:#1a2a4e;border-radius:6px;padding:4px;text-align:center;"><div style="font-size:6px;color:#00B4D8;">上海 → 武汉</div><div style="font-size:6px;color:#6a7a9a;">满电直达，中途不充电</div></div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'<span class="vs-key">710km续航</span> · 跨城直达' },
+      { dur:3500, html:'<div class="mock-phone" style="background:#0a1635;"><div class="mock-nav" style="background:transparent;">空间展示</div><div class="mock-body"><div style="text-align:center;font-size:18px;margin-bottom:4px;">👨‍👩‍👧‍👦</div><div style="font-size:12px;font-weight:800;color:#fff;text-align:center;">2840mm 轴距</div><div style="font-size:6px;color:#8fa8d8;text-align:center;">B级大五座</div><div style="margin-top:4px;background:#1a2a4e;border-radius:6px;padding:4px;text-align:center;"><div style="font-size:6px;color:#fff;">后排坐三人</div><div style="font-size:6px;color:#6a7a9a;">不挤腿，地台全平</div></div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'2840mm轴距 · <span class="vs-key">坐三人不挤</span>' },
+      { dur:3500, html:'<div class="mock-phone" style="background:#0a1635;"><div class="mock-nav" style="background:transparent;">安全配置</div><div class="mock-body"><div style="text-align:center;font-size:18px;margin-bottom:4px;">🛡️</div><div style="background:#1a2a4e;border-radius:6px;padding:4px;margin-bottom:3px;text-align:center;"><div style="font-size:7px;font-weight:700;color:#fff;">TBC 爆胎稳行</div><div style="font-size:6px;color:#6a7a9a;">高速爆胎也不失控</div></div><div style="background:#1a2a4e;border-radius:6px;padding:4px;text-align:center;"><div style="font-size:7px;font-weight:700;color:#fff;">云辇-C 智能悬架</div><div style="font-size:6px;color:#6a7a9a;">过弯不侧倾，碎石路不颠</div></div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'TBC爆胎稳行 · <span class="vs-key">云辇-C悬架</span>' },
+      { dur:3000, html:'<div class="mock-phone" style="background:linear-gradient(135deg,#0a1635,#C8102E);"><div class="mock-nav" style="background:transparent;">宋Ultra EV</div><div class="mock-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:24px;margin-bottom:4px;">🚗</div><div style="font-size:10px;font-weight:800;color:#fff;">15.19万起</div><div style="font-size:7px;color:#FFD700;font-weight:600;margin-top:2px;">闪充时代来了</div></div></div>', cursor:{x:50,y:50,tap:false}, sub:'15.19万起 · <span class="vs-key">闪充时代来了</span>' }
+    ],
     // ---- 视频2：车辆特征 ----
     videoFeature: [
       { dur:4000, html:'<div class="mock-phone"><div class="mock-nav">车辆特点</div><div class="mock-body"><div class="mock-feat"><div class="mf-icon">🛣️</div><div class="mf-text"><strong>续航710km</strong><span>通勤场景</span></div></div></div><div class="mock-tabbar"><div class="mock-tab"><div class="mt-icon">🏠</div>首页</div><div class="mock-tab active"><div class="mt-icon">🚗</div>车辆</div><div class="mock-tab"><div class="mt-icon">🗺️</div>体验</div></div></div>', cursor:{x:50,y:40,tap:false}, sub:'续航710km · 上班<span class="vs-key">两周充一次</span>' },
@@ -849,22 +862,6 @@ body {
     var card = document.getElementById(id);
     if(card){
       card.classList.toggle('expanded');
-    }
-  };
-
-  // ===== YouTube视频播放 =====
-  window.playYouTube = function(cardId, videoId){
-    var card = document.getElementById(cardId);
-    if(!card) return;
-    // 停止其他正在播放的动画视频
-    Object.keys(videoTimers || {}).forEach(function(vid){
-      if(vid !== cardId) stopVideo(vid);
-    });
-    card.classList.remove('finished');
-    card.classList.add('playing');
-    var container = document.getElementById('yt_' + cardId);
-    if(container && !container.innerHTML){
-      container.innerHTML = '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
     }
   };
 

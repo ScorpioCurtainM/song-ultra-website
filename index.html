@@ -252,7 +252,7 @@ body {
 .video-card.playing .vc-player-real { display:block; }
 .vc-player-real video { width:100%; height:auto; display:block; min-height:300px; max-height:600px; object-fit:cover; background:#000; }
 
-/* 全屏模式：模糊背景 + 前景完整视频 */
+/* 全屏模式：淡模糊背景 + 原尺寸视频 */
 .vc-player-real.fullscreen {
   position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh;
   z-index:99999; display:block !important;
@@ -260,9 +260,9 @@ body {
 }
 .vc-player-real.fullscreen .vc-video-bg {
   position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-  width:140%; height:140%; object-fit:cover;
-  filter:blur(30px) brightness(0.5);
-  z-index:1;
+  width:110%; height:110%; object-fit:cover;
+  filter:blur(15px) brightness(0.7);
+  z-index:1; opacity:0.6;
 }
 .vc-player-real.fullscreen .vc-video-main {
   position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);

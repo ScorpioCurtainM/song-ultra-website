@@ -920,6 +920,8 @@ body {
       // 原生全屏使元素进入 top layer，绕开 .video-card 的 overflow 与祖先定位上下文
       var req = player.requestFullscreen || player.webkitRequestFullscreen;
       if(req){ try{ var p=req.call(player); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+      // 支持的设备锁定横屏方向；不支持则由动画页 CSS 旋转模拟横屏兜底
+      try{ if(screen.orientation && screen.orientation.lock){ var lk=screen.orientation.lock('landscape'); if(lk&&lk.catch) lk.catch(function(){}); } }catch(e){}
     } else {
       player.classList.remove('fullscreen');
       if(fsOverlay){ fsOverlay.classList.remove('show'); }
@@ -927,6 +929,7 @@ body {
       if(document.fullscreenElement||document.webkitFullscreenElement){
         var ex=document.exitFullscreen||document.webkitExitFullscreen;
         if(ex){ try{ ex.call(document); }catch(e){} }
+        try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
       }
     }
   };
@@ -938,6 +941,7 @@ body {
       player.classList.remove('fullscreen');
       if(fsOverlay){ fsOverlay.classList.remove('show'); }
       document.body.style.overflow='';
+      try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
     }
   });
 

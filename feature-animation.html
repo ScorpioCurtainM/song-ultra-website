@@ -333,8 +333,12 @@ body.embed .fsbtn{display:none !important}
     (function(){
       var st=document.getElementById('stage');
       function fit(){
-        var s=Math.min(window.innerWidth/660, window.innerHeight/220);
-        st.style.transform='translate(-50%,-50%) scale('+s+')';
+        var vw=window.innerWidth, vh=window.innerHeight, portrait=(vh>vw);
+        // 竖屏视口（手机竖屏全屏）：把画面旋转90°模拟横屏，铺满屏幕长边
+        // 横屏视口：维持原等比缩放居中
+        var s=portrait?Math.min(vh/660,vw/220):Math.min(vw/660,vh/220);
+        st.style.transform='translate(-50%,-50%)'+(portrait?' rotate(90deg)':'')+' scale('+s+')';
+        document.body.classList.toggle('rotate-landscape',portrait);
       }
       window.addEventListener('resize',fit);
       fit();

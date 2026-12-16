@@ -641,6 +641,32 @@ body.embed .fsbtn{display:none !important}
   goto(pick?(+pick[1]-1):0);
   raf=requestAnimationFrame(tick);
 
+  // ===== 父页面控制：暂停 / 恢复（postMessage），供网站车辆页暂停键调用 =====
+  var pausedByParent=false, prePausePlaying=false;
+  function applyParentPause(p){
+    if(p===pausedByParent) return;
+    pausedByParent=p;
+    if(p){
+      prePausePlaying=playing; playing=false;
+      if(dubDriving){
+        var cur=dubAudio[idx];
+        if(cur && !cur.paused){ try{ cur.pause(); }catch(e){} }
+        if(dubUtter && ('speechSynthesis' in window)){ try{ speechSynthesis.pause(); }catch(e){} }
+      }
+    }else{
+      if(dubDriving){
+        var cur2=dubAudio[idx];
+        if(cur2 && cur2.paused){ try{ var pr2=cur2.play(); if(pr2&&pr2.catch) pr2.catch(function(){}); }catch(e){} }
+        if(dubUtter && ('speechSynthesis' in window)){ try{ speechSynthesis.resume(); }catch(e){} }
+      }else if(prePausePlaying){ playing=true; }
+    }
+    try{ parent.postMessage({type:'hsrPauseState', paused:p}, '*'); }catch(e){}
+  }
+  window.addEventListener('message', function(e){
+    if(!e || !e.data || e.data.type!=='hsrPause') return;
+    applyParentPause(e.data.value===true);
+  });
+
   // 嵌入网站时 ?auto=1 自动开启配音（浏览器允许自动播放的情况下）
   if(/[?&]auto=1/.test(location.search)){
     var startAuto=function(){ if(!dubOn && dubBtn) dubBtn.click(); };

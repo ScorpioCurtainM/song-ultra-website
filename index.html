@@ -443,6 +443,14 @@ body {
 .tab-page[data-tab="2"] .vc-time{color:rgba(244,223,160,.78)}
 .tab-page[data-tab="2"] .vc-voice-btn.on{background:rgba(232,199,106,.55)}
 
+/* 车辆特征动画：暂停 / 播放按钮 */
+.vc-pause-btn { position:absolute; top:6px; right:76px; width:28px; height:28px; border-radius:6px; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:50; color:#fff; transition:background 0.2s; }
+.vc-pause-btn:active { background:rgba(255,255,255,0.32); }
+.vc-pause-btn svg { width:15px; height:15px; }
+.vc-pause-btn .vp-play { display:none; }
+.vc-pause-btn.paused .vp-play { display:block; }
+.vc-pause-btn.paused .vp-pause { display:none; }
+
 </style>
 </head>
 <body>
@@ -660,6 +668,10 @@ body {
           </div>
           <div class="vc-player" id="player_videoFeature">
             <iframe class="vc-feature-frame" id="frame_videoFeature" title="车辆特征动画" allow="autoplay; fullscreen" allowfullscreen scrolling="no"></iframe>
+            <div class="vc-pause-btn" id="pauseBtn_feature" onclick="togglePauseFeature()" title="暂停">
+              <svg class="vp-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+              <svg class="vp-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
             <div class="vc-fullscreen-btn" onclick="toggleFullscreenFeature()" title="全屏">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
             </div>
@@ -1035,6 +1047,7 @@ body {
     var player = document.getElementById('player_videoFeature');
     var frame = document.getElementById('frame_videoFeature');
     if(!card || !player || !frame) return;
+    resetFeaturePause();
     // 停止其它视频
     Object.keys(videoTimers).forEach(function(vid){ if(vid !== 'videoFeature') stopVideo(vid); });
     if(card.classList.contains('playing')){
@@ -1047,9 +1060,38 @@ body {
       if(!featureFrameLoaded){ frame.src = src; featureFrameLoaded = true; }
     }
   };
+  // ===== 车辆特征动画：暂停 / 恢复（与 iframe 内联动）=====
+  window.featurePaused = false;
+  function syncFeaturePauseBtn(){
+    var b = document.getElementById('pauseBtn_feature');
+    if(!b) return;
+    b.classList.toggle('paused', window.featurePaused);
+    b.title = window.featurePaused ? '继续播放' : '暂停';
+  }
+  window.togglePauseFeature = function(){
+    var card = document.getElementById('videoFeature');
+    if(!card || !card.classList.contains('playing')) return;
+    window.featurePaused = !window.featurePaused;
+    syncFeaturePauseBtn();
+    var frame = document.getElementById('frame_videoFeature');
+    if(frame && frame.contentWindow){
+      try{ frame.contentWindow.postMessage({type:'hsrPause', value:window.featurePaused}, '*'); }catch(e){}
+    }
+  };
+  window.addEventListener('message', function(e){
+    if(!e || !e.data || e.data.type!=='hsrPauseState') return;
+    window.featurePaused = !!e.data.paused;
+    syncFeaturePauseBtn();
+  });
+  function resetFeaturePause(){
+    window.featurePaused = false;
+    syncFeaturePauseBtn();
+  }
+
   window.replayFeatureVideo = function(){
     var frame = document.getElementById('frame_videoFeature');
     if(!frame) return;
+    resetFeaturePause();
     frame.src = 'about:blank';
     setTimeout(function(){ frame.src = 'feature-animation.html?auto=1&embed=1'; }, 60);
   };

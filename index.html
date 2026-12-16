@@ -388,6 +388,11 @@ body {
 .tab-page[data-tab="2"] .dc-name{color:#f7e9bc}
 .tab-page[data-tab="2"] .dc-text{color:#c3cee8}
 .tab-page[data-tab="2"] .dc-text strong{color:#8fd8ff;text-shadow:0 0 8px rgba(143,216,255,.35)}
+/* 方言卡真实配图 */
+.tab-page[data-tab="2"] .dc-card{overflow:hidden}
+.tab-page[data-tab="2"] .dc-photo{height:88px;margin:-16px -16px 12px;position:relative;overflow:hidden;border-bottom:1px solid rgba(232,199,106,.25)}
+.tab-page[data-tab="2"] .dc-photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85) brightness(.8)}
+.tab-page[data-tab="2"] .dc-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,40,.05),rgba(10,14,40,.78));pointer-events:none}
 
 /* 露营路线 */
 .tab-page[data-tab="2"] .route-card{
@@ -402,6 +407,10 @@ body {
   border-bottom:1px solid rgba(232,199,106,.30);
   text-shadow:0 0 16px rgba(255,255,255,.4);
 }
+/* 路线卡真实配图 */
+.tab-page[data-tab="2"] .route-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9) brightness(.78)}
+.tab-page[data-tab="2"] .route-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,12,36,.66),rgba(8,12,36,.08));pointer-events:none}
+.tab-page[data-tab="2"] .route-badge{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:2;color:#f7e9bc;font-size:13px;font-weight:700;letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .tab-page[data-tab="2"] .route-name{color:#f7e9bc}
 .tab-page[data-tab="2"] .route-info{color:#9fb0d8}
 .tab-page[data-tab="2"] .route-feature{
@@ -420,6 +429,12 @@ body {
     radial-gradient(circle at 50% 44%, rgba(232,199,106,.24), transparent 55%),
     linear-gradient(135deg,#141a4a,#2c1b62) !important;
   border-bottom:1px solid rgba(232,199,106,.26);
+}
+/* 视频卡真实配图 */
+.tab-page[data-tab="2"] #videoInnovation .vc-thumb{
+  background:
+    linear-gradient(180deg,rgba(10,14,40,.12),rgba(10,14,40,.74)),
+    url('images/video-camping.jpg') center/cover !important;
 }
 .tab-page[data-tab="2"] .vc-play{
   background:radial-gradient(circle at 40% 35%,rgba(255,240,200,.95),rgba(232,199,106,.9));
@@ -746,6 +761,7 @@ body {
 
         <div class="dialect-content active" data-dialect="putonghua">
           <div class="dc-card">
+            <div class="dc-photo"><img src="images/dialect-putonghua.jpg" alt="北京城市街景" loading="lazy"></div>
             <div class="dc-flag">普通话</div>
             <div class="dc-name">标准版介绍</div>
             <div class="dc-text">这辆车充电<strong>9分钟</strong>就能从10%充到97%，续航最长<strong>710公里</strong>，按每天上下班50公里算，两周充一次就够了。车内轴距<strong>2840毫米</strong>，后排坐三个人不挤腿。高速上就算爆胎，TBC系统也能稳住车身不失控。十几万的价格，中型SUV的空间和配置，性价比很高。</div>
@@ -754,6 +770,7 @@ body {
 
         <div class="dialect-content" data-dialect="sichuan">
           <div class="dc-card">
+            <div class="dc-photo"><img src="images/dialect-sichuan.jpg" alt="成都街头的熊猫雕塑" loading="lazy"></div>
             <div class="dc-flag">🐼</div>
             <div class="dc-name">四川话版</div>
             <div class="dc-text">这车巴适得很！充电<strong>9分钟</strong>就搞醒豁了，续航710公里跑起不歇气。按每天上下班50公里算嘛，两周充一次都够了。车里头宽得很，轴距2840毫米，后头坐三个人脚都不打挤。高速上就算轮胎爆了，那个TBC系统都能把车稳起，不得拐。十几万块钱就买个中型SUV，安逸得很嘛！</div>
@@ -762,6 +779,7 @@ body {
 
         <div class="dialect-content" data-dialect="dongbei">
           <div class="dc-card">
+            <div class="dc-photo"><img src="images/dialect-dongbei.jpg" alt="哈尔滨冰雪城市" loading="lazy"></div>
             <div class="dc-flag">❄️</div>
             <div class="dc-name">东北话版</div>
             <div class="dc-text">这车老带劲了！充电<strong>9分钟</strong>就妥妥的，续航710公里开起来那叫一个稳当。一天上下班50公里的话，两周充一回就够，贼省心。车里头敞亮，轴距2840毫米，后排坐仨人一点不挤巴。高速上就算轮胎爆了，那TBC系统也能把车控住，不带跑偏的。十几万买个中型SUV，这买卖划算！</div>
@@ -770,6 +788,7 @@ body {
 
         <div class="dialect-content" data-dialect="yue">
           <div class="dc-card">
+            <div class="dc-photo"><img src="images/dialect-yue.jpg" alt="广州珠江夜景" loading="lazy"></div>
             <div class="dc-flag">🦁</div>
             <div class="dc-name">粤语版</div>
             <div class="dc-text">呢部车好正！充电<strong>9分钟</strong>就搞掂，续航710公里跑唔停。每日上下班50公里嘅话，两个礼拜充一次都得，好省心。车内好阔落，轴距2840毫米，后排坐三个人都唔逼。高速公路就算爆胎，个TBC系统都可以稳住架车唔失控。十几万买部中型SUV，好抵！</div>
@@ -783,7 +802,7 @@ body {
         <div style="font-size:12px; color:var(--text-gray); margin:-8px 0 14px 12px; line-height:1.5;">把车辆特点融入真实出行路线，用户选一条路线就能看到这辆车在路途中的实际表现。</div>
 
         <div class="route-card fade-in">
-          <div class="route-banner" style="background:linear-gradient(135deg,#2E7D32,#66BB6A);">🌳</div>
+          <div class="route-banner"><img src="images/route-city-camping.jpg" alt="树林中的露营地与车辆" loading="lazy"><div class="route-badge">🌳 城市周边露营</div></div>
           <div class="route-body">
             <div class="route-name">城市周边露营（约50公里）</div>
             <div class="route-info">市区出发 → 郊外营地 · 半天往返</div>
@@ -793,7 +812,7 @@ body {
         </div>
 
         <div class="route-card fade-in">
-          <div class="route-banner" style="background:linear-gradient(135deg,#5D4037,#8D6E63);">⛰️</div>
+          <div class="route-banner"><img src="images/route-mountain.jpg" alt="山路自驾" loading="lazy"><div class="route-badge">⛰️ 山区自驾路线</div></div>
           <div class="route-body">
             <div class="route-name">山区自驾路线（约200公里）</div>
             <div class="route-info">城市 → 山区景区 · 一天往返</div>
@@ -803,7 +822,7 @@ body {
         </div>
 
         <div class="route-card fade-in">
-          <div class="route-banner" style="background:linear-gradient(135deg,#1565C0,#42A5F5);">🌊</div>
+          <div class="route-banner"><img src="images/route-coast.jpg" alt="海滨公路自驾" loading="lazy"><div class="route-badge">🌊 跨城海滨路线</div></div>
           <div class="route-body">
             <div class="route-name">跨城海滨路线（约500公里）</div>
             <div class="route-info">出发城市 → 海滨城市 · 周末两日</div>

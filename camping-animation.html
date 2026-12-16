@@ -4,7 +4,7 @@
 
 <meta data-page-node-id="ajACTyjk1M5lKpPZZjY6z9" charset="UTF-8">
 <meta data-page-node-id="eqrgcBjvv53vomWDqJAzAF" content="width=device-width, initial-scale=1" name="viewport">
-<title>露营试驾路线 · 星穹铁道风格动画预览（忘归人配音版）</title>
+<title>露营手账 · 试驾路线动画（忘归人配音版）</title>
 <style data-page-node-id="DytS26TBr4GIEMP4UrxogY" data-pnid-children="3WMkAZNM1a2SdblbmDqDoa">
 :root{
   --gold:#e8d09a; --gold-hi:#fff0c4; --gold-deep:#a37e3c;
@@ -267,16 +267,90 @@ body.embed .card{border-radius:0;box-shadow:none;background:transparent;overflow
 /* 固定设计尺寸 660x220，由 JS 等比缩放：避免 cqh 单位随视口高度放大导致重叠 */
 body.embed .stage{width:660px;height:220px;position:absolute;left:50%;top:50%;transform-origin:center center}
 body.embed .fsbtn{display:none !important}
+
+/* ========== 体验页专属：露营手账 / 路线日志（区别车辆页星穹角色卡） ========== */
+body.embed{background:
+  radial-gradient(70% 45% at 82% 8%,rgba(255,170,80,.16),transparent 75%),
+  radial-gradient(70% 50% at 8% 100%,rgba(36,150,138,.20),transparent 75%),
+  linear-gradient(125deg,#061820 0%,#0a2730 45%,#12232e 72%,#0a151f 100%) !important}
+.stage{background:
+  radial-gradient(60% 90% at 88% -6%,rgba(255,170,80,.18),transparent 70%),
+  radial-gradient(70% 110% at 4% 108%,rgba(36,150,138,.22),transparent 72%),
+  linear-gradient(125deg,#061820 0%,#0a2730 42%,#12232e 70%,#0a151f 100%) !important}
+/* 星空收敛，改为营地暖光 */
+.neb{background:radial-gradient(circle at 78% 18%,rgba(255,176,92,.15),transparent 62%) !important}
+.stars i{opacity:.55}
+/* 透视网格换成手账路线底纹 */
+.grid{background-image:
+  radial-gradient(circle at 18% 70%,rgba(255,224,160,.55) 1.2px,transparent 1.8px),
+  radial-gradient(circle at 48% 34%,rgba(255,224,160,.45) 1.2px,transparent 1.8px),
+  radial-gradient(circle at 82% 58%,rgba(160,235,215,.45) 1.2px,transparent 1.8px),
+  repeating-linear-gradient(112deg,transparent 0 22px,rgba(150,225,205,.10) 22px 23px);
+  background-size:auto,auto,auto,100% 100%;transform:none;opacity:.75;mask-image:none;animation:none}
+/* 路线地图层 */
+.routemap{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.75}
+.routemap .route-line{fill:none;stroke:rgba(255,224,160,.42);stroke-width:1.2;stroke-dasharray:5 7}
+.routemap .route-stops circle{fill:#0b2026;stroke:rgba(255,224,160,.6);stroke-width:1}
+.routemap .route-stops circle.on{fill:#ffd48a;stroke:#fff3d2;stroke-width:1.6;filter:drop-shadow(0 0 4px #ffd48a)}
+/* 角框改虚线手账框 */
+.corners i{border:1px dashed rgba(255,224,160,.38);border-radius:1cqh}
+.hud .l{color:#ffe6b4;letter-spacing:.2em}
+.hud .l b{color:#9de3cf}
+.hud .r{color:#ffe6b4}
+.hud .r em{color:#fff3d2}
+/* 照片卡 → 拍立得贴纸 */
+.carwrap{right:5.5%;top:50%;width:45%;height:73%;z-index:5;
+  transform:translateY(-50%) rotate(2.2deg);
+  animation:polaroidIn .7s cubic-bezier(.2,.9,.3,1.2) both;
+  filter:drop-shadow(0 1.4cqh 2.4cqh rgba(0,0,0,.5))}
+@keyframes polaroidIn{
+  0%{opacity:0;transform:translateY(-42%) rotate(-4deg) scale(.9)}
+  100%{opacity:1;transform:translateY(-50%) rotate(2.2deg) scale(1)}}
+.carpic{clip-path:none;border-radius:.8cqh;
+  border:1.1cqh solid #f4ecd8;border-bottom-width:4.6cqh;
+  box-shadow:0 .6cqh 2cqh rgba(0,0,0,.45);background:#132a2c}
+.carpic::before{content:"";position:absolute;z-index:9;left:50%;top:-1.7cqh;
+  width:14cqh;height:3.2cqh;transform:translateX(-50%) rotate(-6deg);
+  background:rgba(255,236,190,.72);box-shadow:0 .2cqh .8cqh rgba(0,0,0,.25)}
+.carpic img{filter:saturate(1.06) brightness(1.02) contrast(1.04)}
+.carpic .tint{background:linear-gradient(0deg,rgba(6,22,28,.48),transparent 55%)}
+.carpic .scan2,.carsweep,.carline{display:none !important}
+.carbadge{left:1.6cqh;top:1.6cqh;background:#fff3d2;color:#2b3a36;
+  border-radius:.8cqh;clip-path:none;transform:rotate(-2deg);font-weight:700;
+  box-shadow:0 .4cqh 1cqh rgba(0,0,0,.3)}
+.carindex{right:2cqh;bottom:.7cqh;color:#5d6b64;font-size:2.7cqh;
+  letter-spacing:.1em;text-shadow:none}
+/* 文案标签贴纸化 */
+.lbl{color:#ffe7b8}
+.lbl.cyan{color:#a8efdd}
+.divider{background:linear-gradient(90deg,#ffd48a,transparent)}
+.copy.right .divider{background:linear-gradient(270deg,#ffd48a,transparent)}
+.chip{border-radius:2cqh;clip-path:none;border-color:rgba(255,212,138,.7);background:rgba(255,212,138,.12)}
+.chip.cyan{color:#b7f2e2;border-color:rgba(167,239,221,.7);background:rgba(167,239,221,.1)}
+.bignum{color:#fff1cf;text-shadow:0 0 3cqh rgba(255,190,110,.6),0 .5cqh 1cqh rgba(0,0,0,.6)}
+.bignum.cyan{color:#c9fff0;text-shadow:0 0 3cqh rgba(140,235,210,.7),0 .5cqh 1cqh rgba(0,0,0,.6)}
+.subtitle .key{clip-path:none;border-radius:1.2cqh;background:linear-gradient(135deg,#ffe3a8,#e0b264)}
+/* 进度条改成虚线足迹 */
+.progress{height:1.4cqh;background:rgba(255,255,255,.12)}
+.progress .fill{background:repeating-linear-gradient(90deg,#ffd48a 0 1.6cqh,transparent 1.6cqh 2.4cqh);box-shadow:0 0 1.6cqh rgba(255,212,138,.6)}
+.wipe{background:linear-gradient(105deg,transparent 32%,rgba(255,236,190,.5) 48%,rgba(150,235,210,.35) 53%,transparent 70%)}
+.astral .a1{stroke:rgba(255,212,138,.6)}
+.astral .a2{stroke:rgba(140,235,210,.55)}
+.astral .dia{stroke:rgba(255,224,160,.45)}
+.astral .dia2{stroke:rgba(140,235,210,.4)}
+/* 降低数据图形对文字的干扰 */
+.s4 .shield{opacity:.3}
+.s5 .radar{opacity:.26}
 </style>
 </head>
 <body data-page-node-id="LHwhhOaVovYMGnE9GQGPWY">
 <div data-page-node-id="qmKVYq3O0R2VbfqL1IWYNE" class="page">
   <div data-page-node-id="nMOx1KQ2H0fvB6eUtRHFTD" class="hd">
-    <h1 data-page-node-id="zAUMxoppjnjkA84c35XBE4"><!--pnid:HpBQVD5QA77YfZEfZbtTc9-->露营试驾路线 · 动画预览</h1>
-    <span data-page-node-id="wMGKw4RTan4w6Erv4HN3qk" class="en"><!--pnid:eue8G2ZSLbdqldQa3LhwK2-->Honkai Star Rail Inspired</span>
-    <span data-page-node-id="gDyiCtHFWMclZRwYK5c7za" class="tag"><!--pnid:Or8S4gcPxlfACbBPPEQCAb-->未上传 · 图片已内嵌</span>
+    <h1 data-page-node-id="zAUMxoppjnjkA84c35XBE4"><!--pnid:HpBQVD5QA77YfZEfZbtTc9-->露营手账 · 试驾路线动画</h1>
+    <span data-page-node-id="wMGKw4RTan4w6Erv4HN3qk" class="en"><!--pnid:eue8G2ZSLbdqldQa3LhwK2-->Route Journal · 6 Stops</span>
+    <span data-page-node-id="gDyiCtHFWMclZRwYK5c7za" class="tag"><!--pnid:Or8S4gcPxlfACbBPPEQCAb-->体验页专属</span>
   </div>
-  <p data-page-node-id="ptXe9IL70hdjO4ExmU9JKu" class="note"><!--pnid:M5XMuS8NEvllT38fJtVjOH-->按网站现有 <b data-page-node-id="jczvHfQK8ImSWdanDD3azh"><!--pnid:liOtEfTZ9EnmEO3naHgllu-->videoScenes.videoFeature</b><!--pnid:nruNMyxbmFBqat8dWMwJVg--> 的六个场景重做的动画分镜。播放器尺寸与线上一致（高 220px），点 <b data-page-node-id="pgb6mcaWQ9rGdOHJ1a34Yo"><!--pnid:OysAsVxpwJbvCMCpbMSQfH-->⛶</b><!--pnid:GxFU6AM6CcOY4wEThM0vvK--> 可全屏看细节，点数字可直接跳到对应场景。</p>
+  <p data-page-node-id="ptXe9IL70hdjO4ExmU9JKu" class="note"><!--pnid:M5XMuS8NEvllT38fJtVjOH-->六站式露营手账：从海滨出发，经服务区闪充、营地供电、山路云辇、装载空间，到营地之夜。拍立得照片 + 路线地图的呈现方式，与车辆页的星穹角色卡明显区分。点 <b data-page-node-id="pgb6mcaWQ9rGdOHJ1a34Yo"><!--pnid:OysAsVxpwJbvCMCpbMSQfH-->⛶</b><!--pnid:GxFU6AM6CcOY4wEThM0vvK--> 可全屏看细节，点数字可直接跳到对应站点。</p>
 
   <div data-page-node-id="qDQHg1ccOdDXvvlmSD4hiO" class="card">
     <div data-page-node-id="l5zljEpJSRbCHkEPx68Vhm" class="stage" id="stage">
@@ -290,9 +364,18 @@ body.embed .fsbtn{display:none !important}
       <div data-page-node-id="Hx6mlSBFEHhg9b5nZ9Ngsz" class="neb"></div>
       <div data-page-node-id="jFLEsHsvNusZYWbQ67X2MV" class="stars" id="stars"></div>
       <div data-page-node-id="nDbB4ClhjTUhuoEPWVYXAB" class="grid"></div>
+      <div class="routemap" id="routemap" aria-hidden="true">
+        <svg viewBox="0 0 660 220" preserveAspectRatio="none" width="100%" height="100%">
+          <path class="route-line" d="M18 182 C110 158 168 198 258 162 S386 118 472 146 S580 92 644 66"/>
+          <g class="route-stops">
+            <circle cx="18" cy="182" r="3"/><circle cx="150" cy="170" r="3"/><circle cx="258" cy="162" r="3"/>
+            <circle cx="380" cy="132" r="3"/><circle cx="500" cy="136" r="3"/><circle cx="644" cy="66" r="3"/>
+          </g>
+        </svg>
+      </div>
       <div data-page-node-id="xgiQ0So6SwGCwnakMCaXdQ" class="scan"></div>
       <div data-page-node-id="nm9LiLhA76xv5lgEuJ5Cd6" class="corners"><i data-page-node-id="ojCk1IWB24KnGIwB2a59qm"></i><i data-page-node-id="76vFCuZfBIkhljKulCmwTI"></i><i data-page-node-id="4Z9AzDzdJ8pWgeNVjfV9ba"></i><i data-page-node-id="bX5tajCHn5wQixj4kCvtYz"></i></div>
-      <div data-page-node-id="ABReVL6k4Q0bPsbphn9sn7" class="hud"><div data-page-node-id="bN07PahYJaZMZYsUEyv7dq" class="l"><!--pnid:E0OxTNydVcAj8GdqiPLCtg-->✦ SONG ULTRA <b data-page-node-id="dSQQz0oMbpVt3nlnRy9fQr"><!--pnid:w7W4hch1K67DBS70LE0Plq-->/ 露营路线</b></div><div data-page-node-id="TI9ldO39PkJytsnyroH5ch" class="r"><em data-page-node-id="uGrJzmczWbmcmZSvYViw0K" id="hudIdx"><!--pnid:HU1GO1pcnMpU4SE9xVsDO7-->01</em><!--pnid:GhLx5DD5UvzkE9XQAdzoqr--> / 06</div></div>
+      <div data-page-node-id="ABReVL6k4Q0bPsbphn9sn7" class="hud"><div data-page-node-id="bN07PahYJaZMZYsUEyv7dq" class="l"><!--pnid:E0OxTNydVcAj8GdqiPLCtg-->✦ ROUTE LOG <b data-page-node-id="dSQQz0oMbpVt3nlnRy9fQr"><!--pnid:w7W4hch1K67DBS70LE0Plq-->/ 露营手账</b></div><div data-page-node-id="TI9ldO39PkJytsnyroH5ch" class="r"><!--pnid:GhLx5DD5UvzkE9XQAdzoqr-->STOP <em data-page-node-id="uGrJzmczWbmcmZSvYViw0K" id="hudIdx"><!--pnid:HU1GO1pcnMpU4SE9xVsDO7-->01</em> / 06</div></div>
       <div data-page-node-id="WqxwcPyQ9jou4cEaeYSLsa" class="time" id="time"><!--pnid:S1HhR5sSFb0siJDVUKSPuF-->0:00</div>
       <div data-page-node-id="Ek4bFhiURSTEOemslYqca8" class="scene-layer" id="layer"></div>
       <div data-page-node-id="mcn8QEIRsGEaP4xOax5sBc" class="wipe" id="wipe"></div>
@@ -313,16 +396,16 @@ body.embed .fsbtn{display:none !important}
   </div>
 
   <div data-page-node-id="262SMvigD0yf1LTBmdZfZA" class="meta">
-    <h2 data-page-node-id="ZAQcUcE2XiAmfWRvFzHCXa"><!--pnid:jvix4xPSve9zygGcOP8xtB-->风格与分镜说明</h2>
+    <h2 data-page-node-id="ZAQcUcE2XiAmfWRvFzHCXa"><!--pnid:jvix4xPSve9zygGcOP8xtB-->路线手账 · 六站分镜</h2>
     <div data-page-node-id="q18mpxykVDK00ExDVQnOJu" class="grid2">
-      <div data-page-node-id="l9bD7IybdBvKZ1rbKktS80"><b data-page-node-id="3JIeyorfdeWVyYZnhdV9XF"><!--pnid:MmtY8t5gCp7zGsrY8qStj3-->01 续航 / 通勤</b><!--pnid:7LV7f5lebFZGqimjYWJ3kI--> — 官方车头图 + 星轨光带、旋转星环、710 跃升</div>
-      <div data-page-node-id="A2khC11OZ9t1izLls3Y7zN"><b data-page-node-id="KsYxy2BHeZ4RzqtPfc1k2q"><!--pnid:IzKKhBykmEBA5HNZ5El7VM-->02 闪充 / 充电</b><!--pnid:y1N07QlmtwwiHur75BFfAt--> — 充电桩实拍 + 充能环渐进、闪电核心</div>
-      <div data-page-node-id="maXDok5AywAm0BOUFxy5Uk"><b data-page-node-id="OMAHSAG1rCmBhyHq3ACp20"><!--pnid:VJTLBzx8aAJyZk8Aq1CX61-->03 空间 / 家庭出行</b><!--pnid:ljgfR7nWkAtEy1M7bqYwKP--> — 车内全景 + 六边形空间场、星座连线</div>
-      <div data-page-node-id="dNyI4re8JF6EGDN1zRfF3B"><b data-page-node-id="vIRGv2NQ0SE7mynrwO0UZ3"><!--pnid:77WXQiz2YOTCWNF8PjLbBO-->04 安全 / 高速</b><!--pnid:1MIOWuxlWjYEvEHqOar7BT--> — 双车驰行 + 速度光流、六边护盾</div>
-      <div data-page-node-id="SdsG8DIGaxcTS8qYTxN4tU"><b data-page-node-id="Wm6qGPzBuuap4evGsfeQhz"><!--pnid:UX1ANqEnszN9eujX7tUKTC-->05 智驾 / 停车</b><!--pnid:gnmQ0COSVjZb7xivP2mkX7--> — 中控大屏 + 雷达扫描、泊车框</div>
-      <div data-page-node-id="2dvsrIfckB0XYCwnZU8d8b"><b data-page-node-id="5G7bg3pBf6aRtoP9mm6qch"><!--pnid:CMpL7rgkQS0bzBQyt0502L-->06 舒适 / 日常</b><!--pnid:oo36aSFJ1Uq6jcuwx9OJKj--> — 座椅实拍 + 气流波纹、冷光晕、浮尘</div>
+      <div data-page-node-id="l9bD7IybdBvKZ1rbKktS80"><b data-page-node-id="3JIeyorfdeWVyYZnhdV9XF"><!--pnid:MmtY8t5gCp7zGsrY8qStj3-->01 跨城海滨</b><!--pnid:7LV7f5lebFZGqimjYWJ3kI--> — 海滨公路实拍 + 路线地图起点、710km 满电直达</div>
+      <div data-page-node-id="A2khC11OZ9t1izLls3Y7zN"><b data-page-node-id="KsYxy2BHeZ4RzqtPfc1k2q"><!--pnid:IzKKhBykmEBA5HNZ5El7VM-->02 服务区闪充</b><!--pnid:y1N07QlmtwwiHur75BFfAt--> — 充电桩实拍 + 充能环渐进、9 分钟补能</div>
+      <div data-page-node-id="maXDok5AywAm0BOUFxy5Uk"><b data-page-node-id="OMAHSAG1rCmBhyHq3ACp20"><!--pnid:VJTLBzx8aAJyZk8Aq1CX61-->03 周边露营</b><!--pnid:ljgfR7nWkAtEy1M7bqYwKP--> — 林地营地实拍 + VTOL 外放电 6.6kW</div>
+      <div data-page-node-id="dNyI4re8JF6EGDN1zRfF3B"><b data-page-node-id="vIRGv2NQ0SE7mynrwO0UZ3"><!--pnid:77WXQiz2YOTCWNF8PjLbBO-->04 山区自驾</b><!--pnid:1MIOWuxlWjYEvEHqOar7BT--> — 盘山公路实拍 + 云辇-C 过弯不侧倾</div>
+      <div data-page-node-id="SdsG8DIGaxcTS8qYTxN4tU"><b data-page-node-id="Wm6qGPzBuuap4evGsfeQhz"><!--pnid:UX1ANqEnszN9eujX7tUKTC-->05 装载出发</b><!--pnid:gnmQ0COSVjZb7xivP2mkX7--> — 后备厢实拍 + 1659L 露营装备全装下</div>
+      <div data-page-node-id="2dvsrIfckB0XYCwnZU8d8b"><b data-page-node-id="5G7bg3pBf6aRtoP9mm6qch"><!--pnid:CMpL7rgkQS0bzBQyt0502L-->06 营地之夜</b><!--pnid:oo36aSFJ1Uq6jcuwx9OJKj--> — 星空营地实拍 + 方言陪伴、AI 推荐</div>
     </div>
-    <div data-page-node-id="n1jWOaJLtMssue281WCGrb" style="margin-top:10px"><!--pnid:qJFNs69ZrL9E2rDEXuD5xU-->视觉语言：深靛紫宇宙底 + 金色几何切角框/菱形徽记 + 青色数据 HUD + 星尘粒子 + 光带转场；字幕沿用网站原文，关键词改为金色高亮。车图取自网站自身的 <b data-page-node-id="CQjXTFQgR78Q88WSZICQJf"><!--pnid:LfltV6wCe0uPygUPjErGDl-->cover.png</b><!--pnid:lRoFohrXxeKfmzHd7OhyYl-->（官方车头图）与 <b data-page-node-id="nPSiVMAyCd8Qjqz3cIjooC"><!--pnid:4Gzu9hambWPsuejijNsKHp-->promo.mp4</b><!--pnid:GZl2242UsHrLDJK0hnt9Df--> 实拍帧，六个场景各配一张对应画面。纯 CSS/SVG + 站内图片，可直接并入 <b data-page-node-id="C4rDacqDRRWhzo0RpleP7g"><!--pnid:4kB2cnmv4T4iKs2Ueabrr8-->index.html</b><!--pnid:Wi1wX1MxYg017mcPZS23Ms-->（车图需一并上传）。</div>
+    <div data-page-node-id="n1jWOaJLtMssue281WCGrb" style="margin-top:10px"><!--pnid:qJFNs69ZrL9E2rDEXuD5xU-->视觉语言：营地青绿夜色 + 暖金营火光 + 拍立得照片贴纸（米白相纸、胶带、轻旋转）+ 手账虚线路线图与节点标记 + 圆角贴纸标签 + 虚线足迹进度条；与车辆页的深靛紫星穹角色卡、金色切角框、星轨光带形成明确区分。六站各配一张对应主题的站内实拍图，旁白沿用与车辆页相同的忘归人风格音色。纯 CSS/SVG + 站内图片，无需外部依赖。</div>
   </div>
 </div>
 
@@ -362,7 +445,7 @@ body.embed .fsbtn{display:none !important}
       '<img src="'+CARIMG[n-1]+'" alt="'+(label||'露营试驾场景')+'"><div class="tint"></div>'+
       '<div class="scan2"></div><div class="carsweep"></div></div>'+
       '<div class="carbadge">✦ '+(label||'露营试驾')+'</div>'+
-      '<div class="carindex">PATH / 0'+n+'</div><div class="carline"></div></div>';
+      '<div class="carindex">STOP / 0'+n+'</div><div class="carline"></div></div>';
   }
 
   function sparks(cls,n,fn,itemCls){
@@ -500,6 +583,7 @@ body.embed .fsbtn{display:none !important}
     layer.innerHTML=SCENES[i].html;
     sub.innerHTML=SCENES[i].sub;
     hudIdx.textContent=('0'+(i+1)).slice(-2);
+    document.querySelectorAll('#routemap .route-stops circle').forEach(function(c,k){c.classList.toggle('on',k===i);});
     wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
     if(i===0) countUp();
     dubScene(i);

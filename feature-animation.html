@@ -267,9 +267,37 @@ body.embed .card{border-radius:0;box-shadow:none;background:transparent;overflow
 /* 固定设计尺寸 660x220，由 JS 等比缩放：避免 cqh 单位随视口高度放大导致重叠 */
 body.embed .stage{width:660px;height:220px;position:absolute;left:50%;top:50%;transform-origin:center center}
 body.embed .fsbtn{display:none !important}
+
+/* ===== 可拖拽视频进度条（独立于舞台缩放，嵌入/全屏都可操作） ===== */
+.seekbar{position:fixed;left:0;right:0;bottom:0;z-index:60;height:36px;padding:0 14px;
+  display:flex;align-items:center;gap:10px;box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(8,12,32,0),rgba(8,12,32,.92) 62%);
+  cursor:pointer;user-select:none;touch-action:none;outline:none}
+.seekbar .sk-time{font:11px Bahnschrift,monospace;color:var(--gold);letter-spacing:.08em;
+  min-width:78px;text-align:right;white-space:nowrap;text-shadow:0 0 8px rgba(0,0,0,.9)}
+.seekbar .sk-track{position:relative;flex:1;height:6px;border-radius:3px;
+  background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(232,208,154,.16);transition:height .12s}
+.seekbar .sk-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;
+  background:linear-gradient(90deg,#8ce9ff,var(--gold));box-shadow:0 0 10px rgba(232,208,154,.55)}
+.seekbar .sk-knob{position:absolute;top:50%;left:0;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;
+  border-radius:50%;background:var(--gold-hi);border:2px solid #17132e;box-shadow:0 0 10px var(--gold);
+  opacity:.85;transition:transform .15s,opacity .15s;pointer-events:none}
+.seekbar:hover .sk-knob,.seekbar.dragging .sk-knob,.seekbar:focus-visible .sk-knob{opacity:1;transform:scale(1.25)}
+.seekbar.dragging .sk-track{height:8px}
+.seekbar .sk-tip{position:absolute;bottom:100%;margin-bottom:8px;left:0;transform:translateX(-50%);
+  padding:4px 8px;border-radius:5px;background:rgba(12,16,42,.96);border:1px solid rgba(232,208,154,.45);
+  color:#fff;font:11px/1.3 Bahnschrift,monospace;white-space:nowrap;display:none;pointer-events:none}
+.seekbar.dragging .sk-tip{display:block}
+.seekbar:focus-visible .sk-track{box-shadow:0 0 0 2px var(--gold)}
+body:not(.embed){padding-bottom:44px}
 </style>
 </head>
 <body data-page-node-id="LHwhhOaVovYMGnE9GQGPWY">
+<div class="seekbar" id="seekbar" role="slider" tabindex="0" aria-label="视频进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="点击或拖动跳转进度，方向键微调">
+  <div class="sk-track" id="skTrack"><div class="sk-fill" id="skFill"></div><div class="sk-knob" id="skKnob"></div><div class="sk-tip" id="skTip">0:00</div></div>
+  <span class="sk-time" id="skTime">0:00 / 0:42</span>
+</div>
+
 <div data-page-node-id="qmKVYq3O0R2VbfqL1IWYNE" class="page">
   <div data-page-node-id="nMOx1KQ2H0fvB6eUtRHFTD" class="hd">
     <h1 data-page-node-id="zAUMxoppjnjkA84c35XBE4"><!--pnid:HpBQVD5QA77YfZEfZbtTc9-->车辆特征视频 · 动画预览</h1>
@@ -485,6 +513,97 @@ body.embed .fsbtn{display:none !important}
   var idx=-1, vt=0, last=0, playing=true, speed=1, raf=null, countRaf=null;
   var TOTAL=DUR*SCENES.length;
 
+  /* ===== 可拖拽视频进度条：点击/拖拽/键盘，配音与静音模式都按全片时间推进 ===== */
+  var seekbar=document.getElementById('seekbar'), seekFill=document.getElementById('skFill'),
+      seekKnob=document.getElementById('skKnob'), seekTip=document.getElementById('skTip'),
+      seekTime=document.getElementById('skTime'), seekTrack=document.getElementById('skTrack');
+  var dragging=false, pendingSeek=null, dragWasAudio=false, dragWasPlaying=false;
+  function fmtT(ms){ var s=Math.floor(Math.max(0,ms)/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function setProgress(v){
+    if(dragging) return;
+    v=Math.max(0,Math.min(TOTAL,v));
+    var p=v/TOTAL*100;
+    fill.style.width=p+'%'; seekFill.style.width=p+'%'; seekKnob.style.left=p+'%';
+    timeEl.textContent=fmtT(v); seekTime.textContent=fmtT(v)+' / '+fmtT(TOTAL);
+    seekbar.setAttribute('aria-valuenow',Math.round(p));
+    seekbar.setAttribute('aria-valuetext',fmtT(v)+' / '+fmtT(TOTAL));
+  }
+  function currentVT(){
+    if(dubDriving){ var a=dubAudio[idx]; if(a && a.duration) return idx*DUR+(a.currentTime/a.duration)*DUR; }
+    return vt;
+  }
+  function ratioFromX(x){
+    var r=seekTrack.getBoundingClientRect();
+    return Math.max(0,Math.min(1,(x-r.left)/Math.max(1,r.width)));
+  }
+  function showPreview(r){
+    var v=r*TOTAL, p=r*100;
+    seekFill.style.width=p+'%'; seekKnob.style.left=p+'%'; fill.style.width=p+'%';
+    seekTime.textContent=fmtT(v)+' / '+fmtT(TOTAL);
+    timeEl.textContent=fmtT(v);
+    seekTip.textContent=fmtT(v)+' · 场景 '+(Math.min(SCENES.length,Math.floor(v/DUR)+1));
+    seekTip.style.left=p+'%';
+  }
+  function seekTo(r){
+    var v=Math.max(0,Math.min(0.9999,r))*TOTAL;
+    var ni=Math.min(SCENES.length-1,Math.floor(v/DUR));
+    var within=(v-ni*DUR)/DUR, changed=(ni!==idx);
+    idx=ni; vt=v;
+    if(changed){
+      pendingSeek={i:ni,within:within,deadline:performance.now()+2000};
+      render(ni);                       // 重绘画面并重启该场景配音
+    }else if(dubOn){
+      var a=dubAudio[ni];
+      if(a && a.duration){ try{ a.currentTime=within*a.duration; }catch(e){} }
+      else pendingSeek={i:ni,within:within,deadline:performance.now()+2000};
+    }
+    document.querySelectorAll('#jumps button').forEach(function(b,k){b.classList.toggle('on',k===ni);});
+    setProgress(v);
+    return changed;
+  }
+  function beginDrag(e){
+    if(e.button!==undefined && e.button!==0) return;
+    e.preventDefault();
+    dragging=true; seekbar.classList.add('dragging');
+    try{ seekbar.setPointerCapture(e.pointerId); }catch(err){}
+    dragWasPlaying=playing;
+    var a=dubAudio[idx]; dragWasAudio=!!(a && !a.paused);
+    if(a){ try{ a.pause(); }catch(err){} }
+    if(dubUtter && ('speechSynthesis' in window)){ try{ speechSynthesis.pause(); }catch(err){} }
+    playing=false;
+    showPreview(ratioFromX(e.clientX));
+  }
+  function moveDrag(e){ if(dragging) showPreview(ratioFromX(e.clientX)); }
+  function endDrag(e){
+    if(!dragging) return;
+    var r=ratioFromX(e.clientX);
+    dragging=false; seekbar.classList.remove('dragging');
+    try{ seekbar.releasePointerCapture(e.pointerId); }catch(err){}
+    var changed=seekTo(r);
+    if(!pausedByParent){
+      if(dubOn && !changed){
+        var a=dubAudio[idx];
+        if(a && a.paused && dragWasAudio){ try{ var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(err){} }
+        if(dubUtter && ('speechSynthesis' in window)){ try{ speechSynthesis.resume(); }catch(err){} }
+      }else if(!dubOn && dragWasPlaying){ playing=true; }
+    }
+    if(pb){ pb.textContent=(playing||dubDriving)?'⏸ 暂停':'▶ 播放'; pb.classList.toggle('on',playing||dubDriving); }
+  }
+  seekbar.addEventListener('pointerdown',beginDrag);
+  seekbar.addEventListener('pointermove',moveDrag);
+  seekbar.addEventListener('pointerup',endDrag);
+  seekbar.addEventListener('pointercancel',endDrag);
+  seekbar.addEventListener('keydown',function(e){
+    var r=currentVT()/TOTAL, k=e.key;
+    if(k==='ArrowRight'||k==='ArrowUp') r+=0.02;
+    else if(k==='ArrowLeft'||k==='ArrowDown') r-=0.02;
+    else if(k==='Home') r=0;
+    else if(k==='End') r=0.999;
+    else return;
+    e.preventDefault(); seekTo(r);
+  });
+
+
   function countUp(){
     if(countRaf) cancelAnimationFrame(countRaf);
     var el=document.getElementById('count'); if(!el) return;
@@ -548,9 +667,15 @@ body.embed .fsbtn{display:none !important}
     if(!dubOn || myToken!==dubToken) return;
     dubDriving=true;
     a.onended=function(){ if(dubOn && dubDriving && myToken===dubToken) nextScene(); };
-    a.ontimeupdate=function(){ if(a.duration) fill.style.width=(a.currentTime/a.duration*100)+'%'; };
+    a.ontimeupdate=function(){ if(a.duration) setProgress(i*DUR+(a.currentTime/a.duration)*DUR); };
     try{ a.currentTime=0; var pr=a.play(); if(pr && pr.catch) pr.catch(function(){ if(myToken===dubToken) dubDriving=false; }); }
     catch(e){ dubDriving=false; }
+    if(pendingSeek && pendingSeek.i===i && performance.now()<pendingSeek.deadline){
+      var w=pendingSeek.within; pendingSeek=null;
+      var applySeek=function(){ try{ if(a.duration) a.currentTime=w*a.duration; }catch(e){} };
+      applySeek();
+      if(a.readyState<2){ a.addEventListener('loadedmetadata',applySeek,{once:true}); a.addEventListener('canplay',applySeek,{once:true}); }
+    }
   }
   function speakSystem(i){
     if(!dubOn || !('speechSynthesis' in window)) return;
@@ -587,8 +712,7 @@ body.embed .fsbtn{display:none !important}
 
   function goto(i){
     idx=i; vt=i*DUR; render(i);
-    fill.style.width=(vt/TOTAL*100)+'%';
-    timeEl.textContent='0:'+String(Math.floor(vt/1000)).padStart(2,'0');
+    setProgress(vt);
     document.querySelectorAll('#jumps button').forEach(function(b,k){b.classList.toggle('on',k===i);});
   }
   function tick(t){
@@ -599,8 +723,7 @@ body.embed .fsbtn{display:none !important}
       if(vt>=TOTAL) vt=0;
       var ni=Math.min(SCENES.length-1,Math.floor(vt/DUR));
       if(ni!==idx){ idx=ni; render(ni); document.querySelectorAll('#jumps button').forEach(function(b,k){b.classList.toggle('on',k===ni);}); }
-      fill.style.width=(vt/TOTAL*100)+'%';
-      timeEl.textContent='0:'+String(Math.floor(vt/1000)).padStart(2,'0');
+      setProgress(vt);
     }
     raf=requestAnimationFrame(tick);
   }

@@ -294,6 +294,155 @@ body {
 /* 动画 */
 .fade-in { opacity:0; transform:translateY(16px); transition:opacity 0.5s ease, transform 0.5s ease; }
 .fade-in.visible { opacity:1; transform:translateY(0); }
+
+/* ================= 崩坏：星穹铁道 风格 · 体验页 (data-tab=2) ================= */
+.tab-page[data-tab="2"]{
+  position:relative;color:#eef2ff;min-height:100%;
+  background:
+    radial-gradient(1100px 600px at 18% -10%, rgba(72,48,150,.40), transparent 62%),
+    radial-gradient(900px 520px at 105% 8%, rgba(24,96,158,.30), transparent 60%),
+    linear-gradient(180deg,#0b0d20 0%,#0e1230 46%,#090b1c 100%);
+}
+/* 星尘层 */
+.tab-page[data-tab="2"]::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 10% 7%, rgba(255,255,255,.85), transparent),
+    radial-gradient(1px 1px at 26% 18%, rgba(180,220,255,.7), transparent),
+    radial-gradient(1.4px 1.4px at 44% 11%, rgba(244,223,160,.8), transparent),
+    radial-gradient(1px 1px at 62% 22%, rgba(255,255,255,.6), transparent),
+    radial-gradient(1.8px 1.8px at 82% 9%, rgba(200,180,255,.8), transparent),
+    radial-gradient(1px 1px at 92% 28%, rgba(255,255,255,.65), transparent),
+    radial-gradient(1.2px 1.2px at 16% 34%, rgba(255,255,255,.6), transparent),
+    radial-gradient(1px 1px at 36% 44%, rgba(180,220,255,.6), transparent),
+    radial-gradient(1.5px 1.5px at 56% 38%, rgba(244,223,160,.7), transparent),
+    radial-gradient(1px 1px at 72% 47%, rgba(255,255,255,.6), transparent),
+    radial-gradient(1.2px 1.2px at 88% 55%, rgba(200,180,255,.7), transparent),
+    radial-gradient(1px 1px at 8% 62%, rgba(255,255,255,.55), transparent),
+    radial-gradient(1.4px 1.4px at 30% 70%, rgba(180,220,255,.6), transparent),
+    radial-gradient(1px 1px at 50% 66%, rgba(255,255,255,.5), transparent),
+    radial-gradient(1.6px 1.6px at 70% 74%, rgba(244,223,160,.65), transparent),
+    radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,.55), transparent),
+    radial-gradient(1.2px 1.2px at 20% 88%, rgba(200,180,255,.6), transparent),
+    radial-gradient(1px 1px at 42% 94%, rgba(255,255,255,.5), transparent),
+    radial-gradient(1.4px 1.4px at 64% 90%, rgba(180,220,255,.55), transparent),
+    radial-gradient(1px 1px at 84% 96%, rgba(255,255,255,.5), transparent);
+  animation:hsrTwinkle 5s ease-in-out infinite alternate;
+}
+@keyframes hsrTwinkle{from{opacity:.45}to{opacity:.9}}
+
+/* Hero：星轨星云 */
+.tab-page[data-tab="2"] .hero-section{
+  background:
+    radial-gradient(circle at 80% 42%, rgba(232,199,106,.20), transparent 44%),
+    radial-gradient(circle at 12% 82%, rgba(96,152,255,.22), transparent 58%),
+    linear-gradient(150deg,#10133a 0%,#1b1d58 42%,#2c1a62 74%,#0d1030 100%) !important;
+  border-bottom:1px solid rgba(232,199,106,.35);
+}
+.tab-page[data-tab="2"] .hero-section::after{
+  content:"";position:absolute;right:-34px;top:-26px;width:168px;height:168px;border-radius:50%;
+  border:1px solid rgba(232,199,106,.30);pointer-events:none;
+  box-shadow:0 0 0 20px rgba(232,199,106,.055),0 0 0 42px rgba(232,199,106,.03),
+             inset 0 0 40px rgba(126,182,255,.16),0 0 26px rgba(232,199,106,.14);
+}
+.tab-page[data-tab="2"] .hero-tag{
+  background:rgba(232,199,106,.12);border-color:rgba(232,199,106,.55);color:#f4dfa0;
+  backdrop-filter:blur(4px);
+}
+.tab-page[data-tab="2"] .hero-title{
+  color:#f7e9bc;letter-spacing:.5px;
+  text-shadow:0 0 20px rgba(232,199,106,.38),0 2px 5px rgba(0,0,0,.55);
+}
+.tab-page[data-tab="2"] .hero-title::before{content:"✦ ";color:#f4dfa0;text-shadow:0 0 12px rgba(232,199,106,.8)}
+.tab-page[data-tab="2"] .hero-subtitle{color:#9fb8e8}
+
+/* 章节标题 */
+.tab-page[data-tab="2"] .section-title{
+  color:#f0d98a;letter-spacing:.5px;text-shadow:0 0 12px rgba(232,199,106,.3);
+}
+.tab-page[data-tab="2"] .section-title .title-bar{
+  background:linear-gradient(180deg,#f7e9bc,#c9a24a);
+  box-shadow:0 0 10px rgba(232,199,106,.55);
+}
+.tab-page[data-tab="2"] .section > div[style*="color:var(--text-gray)"]{color:#a7b4d8 !important}
+
+/* 方言看车 */
+.tab-page[data-tab="2"] .dialect-tabs{
+  background:rgba(9,13,36,.78);border:1px solid rgba(232,199,106,.22);
+  border-radius:12px;padding:4px;gap:2px;
+}
+.tab-page[data-tab="2"] .dialect-tab{color:#9aa8d0}
+.tab-page[data-tab="2"] .dialect-tab.active{
+  background:linear-gradient(135deg,rgba(232,199,106,.94),rgba(201,162,74,.92));
+  color:#1a1230;font-weight:800;box-shadow:0 2px 12px rgba(232,199,106,.42);
+}
+.tab-page[data-tab="2"] .dc-card{
+  background:linear-gradient(145deg,rgba(24,28,66,.92),rgba(13,16,42,.94));
+  border:1px solid rgba(232,199,106,.28);border-radius:14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.tab-page[data-tab="2"] .dc-flag{
+  color:#f4dfa0;font-weight:700;font-size:22px;
+  text-shadow:0 0 14px rgba(232,199,106,.45);
+}
+.tab-page[data-tab="2"] .dc-name{color:#f7e9bc}
+.tab-page[data-tab="2"] .dc-text{color:#c3cee8}
+.tab-page[data-tab="2"] .dc-text strong{color:#8fd8ff;text-shadow:0 0 8px rgba(143,216,255,.35)}
+
+/* 露营路线 */
+.tab-page[data-tab="2"] .route-card{
+  background:linear-gradient(145deg,rgba(24,28,66,.92),rgba(13,16,42,.94));
+  border:1px solid rgba(232,199,106,.26);border-radius:14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.42);
+}
+.tab-page[data-tab="2"] .route-banner{
+  background:
+    radial-gradient(circle at 50% 38%, rgba(232,199,106,.28), transparent 56%),
+    linear-gradient(135deg,#1b2358 0%,#2c1b62 50%,#123159 100%) !important;
+  border-bottom:1px solid rgba(232,199,106,.30);
+  text-shadow:0 0 16px rgba(255,255,255,.4);
+}
+.tab-page[data-tab="2"] .route-name{color:#f7e9bc}
+.tab-page[data-tab="2"] .route-info{color:#9fb0d8}
+.tab-page[data-tab="2"] .route-feature{
+  background:rgba(143,216,255,.12);color:#8fd8ff;border:1px solid rgba(143,216,255,.32);
+}
+.tab-page[data-tab="2"] .route-desc{color:#c3cee8}
+
+/* 视频卡片 */
+.tab-page[data-tab="2"] .video-card{
+  background:linear-gradient(145deg,rgba(24,28,66,.92),rgba(13,16,42,.94));
+  border:1px solid rgba(232,199,106,.28);border-radius:14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.42);
+}
+.tab-page[data-tab="2"] .vc-thumb{
+  background:
+    radial-gradient(circle at 50% 44%, rgba(232,199,106,.24), transparent 55%),
+    linear-gradient(135deg,#141a4a,#2c1b62) !important;
+  border-bottom:1px solid rgba(232,199,106,.26);
+}
+.tab-page[data-tab="2"] .vc-play{
+  background:radial-gradient(circle at 40% 35%,rgba(255,240,200,.95),rgba(232,199,106,.9));
+  box-shadow:0 0 18px rgba(232,199,106,.5),0 2px 12px rgba(0,0,0,.35);
+}
+.tab-page[data-tab="2"] .vc-play svg{fill:#2a1b52 !important}
+.tab-page[data-tab="2"] .vc-title{color:#f7e9bc}
+.tab-page[data-tab="2"] .vc-desc{color:#a7b4d8}
+.tab-page[data-tab="2"] .vc-tag.module{background:rgba(143,216,255,.15);color:#8fd8ff}
+.tab-page[data-tab="2"] .vc-tag.status{background:rgba(232,199,106,.15);color:#f4dfa0}
+.tab-page[data-tab="2"] .vc-plan-toggle{
+  background:rgba(9,13,36,.6);color:#8fd8ff;border-top-color:rgba(232,199,106,.2);
+}
+.tab-page[data-tab="2"] .vc-detail{background:rgba(8,11,30,.82);border-top-color:rgba(232,199,106,.2)}
+.tab-page[data-tab="2"] .vd-label{color:#8fd8ff}
+.tab-page[data-tab="2"] .vd-text{color:#c3cee8}
+.tab-page[data-tab="2"] .vd-narration{color:#f0e4c0;border-left-color:#c9a24a;background:rgba(232,199,106,.05)}
+/* 播放器内控件 */
+.tab-page[data-tab="2"] .vs-key{background:rgba(232,199,106,.9);color:#1a1230;font-weight:700}
+.tab-page[data-tab="2"] .vc-progress-fill{background:linear-gradient(90deg,#c9a24a,#f7e9bc)}
+.tab-page[data-tab="2"] .vc-time{color:rgba(244,223,160,.78)}
+.tab-page[data-tab="2"] .vc-voice-btn.on{background:rgba(232,199,106,.55)}
+
 </style>
 </head>
 <body>

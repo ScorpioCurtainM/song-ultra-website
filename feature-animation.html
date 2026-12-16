@@ -503,14 +503,23 @@ body.embed .fsbtn{display:none !important}
 
   /* ===== 配音引擎：优先 narration/1~6.mp3（预生成音频），否则系统女声 ===== */
   var dubOn=false, dubDriving=false, dubAudio=[null,null,null,null,null,null], dubUtter=null;
-  // 探测音频文件；canplay 即视为可用（比 canplaythrough 更稳）
+  var dubReady=[], dubToken=0;
+  // 预加载全部音频：就绪后再播，避免开头用系统音、后面用 mp3 造成前后音色不一致
   SCENES.forEach(function(_,i){
     var a=new Audio('narration/'+(i+1)+'.mp3');
     a.preload='auto';
-    var ok=function(){ dubAudio[i]=a; };
-    a.addEventListener('canplay',ok);
-    a.addEventListener('canplaythrough',ok);
-    a.addEventListener('loadeddata',ok);
+    dubAudio[i]=a;
+    dubReady[i]=new Promise(function(resolve){
+      var done=false;
+      var ok=function(){ if(!done){ done=true; resolve(true); } };
+      var fail=function(){ if(!done){ done=true; resolve(false); } };
+      a.addEventListener('canplay',ok);
+      a.addEventListener('canplaythrough',ok);
+      a.addEventListener('loadeddata',ok);
+      a.addEventListener('error',fail);
+      if(a.readyState>=2) ok();
+      setTimeout(fail, 15000);
+    });
   });
   function pickCNVoice(){
     if(!('speechSynthesis' in window)) return null;
@@ -523,32 +532,41 @@ body.embed .fsbtn{display:none !important}
     return vs[0]||null;
   }
   function stopDub(){
+    dubToken++;
     if('speechSynthesis' in window) speechSynthesis.cancel();
     dubAudio.forEach(function(a){if(a){a.onended=null;a.ontimeupdate=null;a.pause();a.currentTime=0;}});
     dubUtter=null; dubDriving=false;
   }
   function nextScene(){ goto((idx+1)%SCENES.length); }
 
-  function dubScene(i){
-    if(!dubOn) return;
-    stopDub();
-    var a=dubAudio[i];
-    if(a){
-      dubDriving=true;
-      a.onended=function(){ if(dubOn && dubDriving) nextScene(); };
-      a.ontimeupdate=function(){ if(a.duration) fill.style.width=(a.currentTime/a.duration*100)+'%'; };
-      try{ a.currentTime=0; var pr=a.play(); if(pr && pr.catch) pr.catch(function(){ dubDriving=false; }); }
-      catch(e){ dubDriving=false; }
-      return;
-    }
-    // 无音频文件 -> 系统女声朗读，读完切下一场
-    if(!('speechSynthesis' in window)) return;
+  function playAudio(i, a){
+    var myToken=dubToken;
+    if(!dubOn || myToken!==dubToken) return;
+    dubDriving=true;
+    a.onended=function(){ if(dubOn && dubDriving && myToken===dubToken) nextScene(); };
+    a.ontimeupdate=function(){ if(a.duration) fill.style.width=(a.currentTime/a.duration*100)+'%'; };
+    try{ a.currentTime=0; var pr=a.play(); if(pr && pr.catch) pr.catch(function(){ if(myToken===dubToken) dubDriving=false; }); }
+    catch(e){ dubDriving=false; }
+  }
+  function speakSystem(i){
+    if(!dubOn || !('speechSynthesis' in window)) return;
     var u=new SpeechSynthesisUtterance(SCENES[i].vo||'');
     var v=pickCNVoice(); if(v) u.voice=v;
     u.lang='zh-CN'; u.rate=0.98; u.pitch=1.05;
     u.onend=function(){ if(dubOn && dubDriving) nextScene(); };
     dubUtter=u; dubDriving=true;
     speechSynthesis.speak(u);
+  }
+  function dubScene(i){
+    if(!dubOn) return;
+    stopDub();
+    var myToken=dubToken, a=dubAudio[i];
+    if(!a){ speakSystem(i); return; }
+    // 等音频就绪再播；只有真正加载失败才回退系统音，保证全片音色统一
+    dubReady[i].then(function(ok){
+      if(!dubOn || myToken!==dubToken) return;
+      if(ok) playAudio(i, a); else speakSystem(i);
+    });
   }
   var dubBtn=document.getElementById('dubBtn');
   dubBtn.onclick=function(){
@@ -621,7 +639,8 @@ body.embed .fsbtn{display:none !important}
 
   // 嵌入网站时 ?auto=1 自动开启配音（浏览器允许自动播放的情况下）
   if(/[?&]auto=1/.test(location.search)){
-    setTimeout(function(){ if(!dubOn && dubBtn) dubBtn.click(); }, 300);
+    var startAuto=function(){ if(!dubOn && dubBtn) dubBtn.click(); };
+    if(dubReady[0]) dubReady[0].then(startAuto); else setTimeout(startAuto, 600);
   }
 })();
 </script>

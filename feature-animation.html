@@ -256,6 +256,17 @@ button.on{background:linear-gradient(135deg,#f3e0a8,#a37e3c);color:#12142c;borde
 .meta b{color:#d8c79a;font-weight:500}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 18px}
 @media(max-width:520px){.grid2{grid-template-columns:1fr}.hd h1{font-size:16px}}
+
+/* ==== 嵌入网站模式：只保留纯净动画画面，交给父页面控制全屏 ==== */
+body.embed{padding:0;display:block;overflow:hidden;height:100vh;height:100dvh;position:relative;
+  background:radial-gradient(70% 45% at 50% 50%,rgba(94,64,190,.30),transparent 75%),
+             linear-gradient(120deg,#070b22 0%,#10183f 45%,#1a1040 72%,#080d26 100%)}
+body.embed .hd,body.embed .note,body.embed .ctrl,body.embed .meta{display:none !important}
+body.embed .page{max-width:none;width:100%}
+body.embed .card{border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+/* 固定设计尺寸 660x220，由 JS 等比缩放：避免 cqh 单位随视口高度放大导致重叠 */
+body.embed .stage{width:660px;height:220px;position:absolute;left:50%;top:50%;transform-origin:center center}
+body.embed .fsbtn{display:none !important}
 </style>
 </head>
 <body data-page-node-id="LHwhhOaVovYMGnE9GQGPWY">
@@ -317,6 +328,18 @@ button.on{background:linear-gradient(135deg,#f3e0a8,#a37e3c);color:#12142c;borde
 
 <script data-page-node-id="lrPKNReWTURK1CfZAoqLiE" data-pnid-children="K3np3gGTg4DrswI04p5IZ3">
 (function(){
+  if(/[?&]embed=1/.test(location.search)){
+    document.body.classList.add('embed');
+    (function(){
+      var st=document.getElementById('stage');
+      function fit(){
+        var s=Math.min(window.innerWidth/660, window.innerHeight/220);
+        st.style.transform='translate(-50%,-50%) scale('+s+')';
+      }
+      window.addEventListener('resize',fit);
+      fit();
+    })();
+  }
   var DUR = 7000; // 每场景 7 秒，6 场景共 42 秒（接近卡片标注的"约50秒"）
 
   // 生成星尘
@@ -569,10 +592,28 @@ button.on{background:linear-gradient(135deg,#f3e0a8,#a37e3c);color:#12142c;borde
   pb.onclick=function(){ if(dubOn){ dubOn=false; stopDub(); dubBtn.textContent='🔇 配音关'; dubBtn.classList.remove('on'); } playing=!playing; pb.textContent=playing?'⏸ 暂停':'▶ 播放'; pb.classList.toggle('on',playing); };
   var sb=document.getElementById('speedBtn');
   sb.onclick=function(){ speed=speed===1?2:1; sb.textContent='速度 ×'+speed; sb.classList.toggle('on',speed===2); };
-  function toggleFs(){ stage.classList.toggle('fs'); document.body.style.overflow=stage.classList.contains('fs')?'hidden':''; }
+  function toggleFs(){
+    if(!document.fullscreenElement){
+      var el=document.documentElement;
+      if(el.requestFullscreen||el.webkitRequestFullscreen){
+        try{
+          var p=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+          if(p&&p.catch) p.catch(function(){ stage.classList.add('fs'); document.body.style.overflow='hidden'; });
+          return;
+        }catch(e){}
+      }
+      stage.classList.add('fs'); document.body.style.overflow='hidden';
+    } else {
+      try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){}
+      stage.classList.remove('fs'); document.body.style.overflow='';
+    }
+  }
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement){ stage.classList.remove('fs'); document.body.style.overflow=''; }
+  });
   document.getElementById('fsbtn').onclick=toggleFs;
   document.getElementById('fsBtn2').onclick=toggleFs;
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&stage.classList.contains('fs')) toggleFs(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&stage.classList.contains('fs')&&!document.fullscreenElement) toggleFs(); });
 
   var pick=location.search.match(/scene=([1-6])/);
   goto(pick?(+pick[1]-1):0);

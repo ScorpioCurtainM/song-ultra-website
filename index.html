@@ -510,7 +510,7 @@ body {
             </div>
           </div>
           <div class="vc-player" id="player_videoFeature">
-            <iframe class="vc-feature-frame" id="frame_videoFeature" title="车辆特征动画" allow="autoplay; fullscreen" scrolling="no"></iframe>
+            <iframe class="vc-feature-frame" id="frame_videoFeature" title="车辆特征动画" allow="autoplay; fullscreen" allowfullscreen scrolling="no"></iframe>
             <div class="vc-fullscreen-btn" onclick="toggleFullscreenFeature()" title="全屏">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
             </div>
@@ -894,7 +894,7 @@ body {
       featureFrameLoaded = false;
     } else {
       card.classList.add('playing');
-      var src = 'feature-animation.html?auto=1';
+      var src = 'feature-animation.html?auto=1&embed=1';
       if(!featureFrameLoaded){ frame.src = src; featureFrameLoaded = true; }
     }
   };
@@ -902,18 +902,44 @@ body {
     var frame = document.getElementById('frame_videoFeature');
     if(!frame) return;
     frame.src = 'about:blank';
-    setTimeout(function(){ frame.src = 'feature-animation.html?auto=1'; }, 60);
+    setTimeout(function(){ frame.src = 'feature-animation.html?auto=1&embed=1'; }, 60);
   };
   window.toggleFullscreenFeature = function(){
     var player = document.getElementById('player_videoFeature');
     if(!player) return;
     if(!player.classList.contains('fullscreen')){
       if(!document.getElementById('videoFeature').classList.contains('playing')) playFeatureVideo();
+      if(!fsOverlay){
+        fsOverlay = document.createElement('div');
+        fsOverlay.className = 'vc-overlay';
+        document.body.appendChild(fsOverlay);
+      }
+      fsOverlay.classList.add('show');
+      player.classList.add('fullscreen');
+      document.body.style.overflow = 'hidden';
+      // 原生全屏使元素进入 top layer，绕开 .video-card 的 overflow 与祖先定位上下文
+      var req = player.requestFullscreen || player.webkitRequestFullscreen;
+      if(req){ try{ var p=req.call(player); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+    } else {
+      player.classList.remove('fullscreen');
+      if(fsOverlay){ fsOverlay.classList.remove('show'); }
+      document.body.style.overflow = '';
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        var ex=document.exitFullscreen||document.webkitExitFullscreen;
+        if(ex){ try{ ex.call(document); }catch(e){} }
+      }
     }
-    var isFs = player.classList.contains('fullscreen');
-    if(isFs){ player.classList.remove('fullscreen'); document.body.style.overflow=''; }
-    else { player.classList.add('fullscreen'); document.body.style.overflow='hidden'; }
   };
+  // ESC / 浏览器原生退出全屏时同步卡片状态
+  document.addEventListener('fullscreenchange', function(){
+    if(document.fullscreenElement||document.webkitFullscreenElement) return;
+    var player=document.getElementById('player_videoFeature');
+    if(player && player.classList.contains('fullscreen')){
+      player.classList.remove('fullscreen');
+      if(fsOverlay){ fsOverlay.classList.remove('show'); }
+      document.body.style.overflow='';
+    }
+  });
 
   window.playVideo = function(id){
     var card = document.getElementById(id);

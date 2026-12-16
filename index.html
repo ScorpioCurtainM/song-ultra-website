@@ -818,37 +818,28 @@ body {
         <div class="section-title"><div class="title-bar"></div>创新体验视频</div>
 
         <div class="video-card" id="videoInnovation">
-          <div class="vc-thumb" style="background:linear-gradient(135deg,#0a3d2e,#00B894);" onclick="playVideo('videoInnovation')">
+          <div class="vc-thumb" style="background:linear-gradient(135deg,#0a0e1a,#1a0a2e);" onclick="playInnovationVideo()">
             <div class="vc-play">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M8 5v14l11-7z"/></svg>
             </div>
-            <div class="vc-duration">约50秒</div>
+            <div class="vc-duration">约42秒 · 星轨动画</div>
           </div>
           <div class="vc-info">
-            <div class="vc-title">周末带家人去景区：一次完整的体验流程</div>
-            <div class="vc-desc">用户选择路线、查看车辆特点、获得AI推荐、方言介绍增强亲和力</div>
+            <div class="vc-title">露营试驾路线：一次奔赴山海的体验</div>
+            <div class="vc-desc">星穹铁道风格 · 六场景动画 · 忘归人风格配音</div>
             <div class="vc-tags">
               <span class="vc-tag module">体验模块</span>
               <span class="vc-tag status">动画演示</span>
             </div>
           </div>
           <div class="vc-player" id="player_videoInnovation">
-            <div class="vc-screen" id="screen_videoInnovation"></div>
-            <div class="vc-subtitle" id="sub_videoInnovation"></div>
-            <div class="vc-voice-btn" id="voice_videoInnovation" onclick="toggleVoice('videoInnovation')">
-              <div class="vc-voice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></div>
-              <div class="vc-voice-wave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07" class="wave-anim"/></svg></div>
+            <iframe class="vc-feature-frame" id="frame_videoInnovation" title="露营试驾路线动画" allow="autoplay; fullscreen" allowfullscreen scrolling="no"></iframe>
+            <div class="vc-pause-btn" id="pauseBtn_innovation" onclick="togglePauseInnovation()" title="暂停">
+              <svg class="vp-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+              <svg class="vp-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </div>
-            <div class="vc-fullscreen-btn" onclick="toggleFullscreen('videoInnovation')">
+            <div class="vc-fullscreen-btn" onclick="toggleFullscreenInnovation()" title="全屏">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
-            </div>
-            <div class="vc-progress-bar"><div class="vc-progress-fill" id="progress_videoInnovation"></div></div>
-            <div class="vc-time" id="time_videoInnovation">0:00</div>
-            <div class="vc-replay">
-              <div class="vc-replay-btn" onclick="playVideo('videoInnovation')">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--brand-red)"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
-              </div>
-              <div class="vc-replay-text">点击重播</div>
             </div>
           </div>
           <div class="vc-plan-toggle" onclick="togglePlan('videoInnovation')">
@@ -1080,6 +1071,7 @@ body {
   };
   window.addEventListener('message', function(e){
     if(!e || !e.data || e.data.type!=='hsrPauseState') return;
+    if(e.data.who==='innovation') return; // 露营动画状态由专属监听器处理
     window.featurePaused = !!e.data.paused;
     syncFeaturePauseBtn();
   });
@@ -1128,6 +1120,98 @@ body {
   document.addEventListener('fullscreenchange', function(){
     if(document.fullscreenElement||document.webkitFullscreenElement) return;
     var player=document.getElementById('player_videoFeature');
+    if(player && player.classList.contains('fullscreen')){
+      player.classList.remove('fullscreen');
+      if(fsOverlay){ fsOverlay.classList.remove('show'); }
+      document.body.style.overflow='';
+      try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+    }
+  });
+
+  // ===== 露营试驾路线：内嵌星穹铁道动画 =====
+  var innovationFrameLoaded = false;
+  window.playInnovationVideo = function(){
+    var card = document.getElementById('videoInnovation');
+    var player = document.getElementById('player_videoInnovation');
+    var frame = document.getElementById('frame_videoInnovation');
+    if(!card || !player || !frame) return;
+    resetInnovationPause();
+    Object.keys(videoTimers).forEach(function(vid){ if(vid !== 'videoInnovation') stopVideo(vid); });
+    if(card.classList.contains('playing')){
+      card.classList.remove('playing');
+      frame.src = 'about:blank';
+      innovationFrameLoaded = false;
+    } else {
+      card.classList.add('playing');
+      var src = 'camping-animation.html?auto=1&embed=1';
+      if(!innovationFrameLoaded){ frame.src = src; innovationFrameLoaded = true; }
+    }
+  };
+  // ===== 露营动画：暂停 / 恢复（与 iframe 内联动）=====
+  window.innovationPaused = false;
+  function syncInnovationPauseBtn(){
+    var b = document.getElementById('pauseBtn_innovation');
+    if(!b) return;
+    b.classList.toggle('paused', window.innovationPaused);
+    b.title = window.innovationPaused ? '继续播放' : '暂停';
+  }
+  window.togglePauseInnovation = function(){
+    var card = document.getElementById('videoInnovation');
+    if(!card || !card.classList.contains('playing')) return;
+    window.innovationPaused = !window.innovationPaused;
+    syncInnovationPauseBtn();
+    var frame = document.getElementById('frame_videoInnovation');
+    if(frame && frame.contentWindow){
+      try{ frame.contentWindow.postMessage({type:'hsrPause', value:window.innovationPaused}, '*'); }catch(e){}
+    }
+  };
+  window.addEventListener('message', function(e){
+    if(!e || !e.data || e.data.type!=='hsrPauseState' || e.data.who!=='innovation') return;
+    window.innovationPaused = !!e.data.paused;
+    syncInnovationPauseBtn();
+  });
+  function resetInnovationPause(){
+    window.innovationPaused = false;
+    syncInnovationPauseBtn();
+  }
+  window.replayInnovationVideo = function(){
+    var frame = document.getElementById('frame_videoInnovation');
+    if(!frame) return;
+    resetInnovationPause();
+    frame.src = 'about:blank';
+    setTimeout(function(){ frame.src = 'camping-animation.html?auto=1&embed=1'; }, 60);
+  };
+  window.toggleFullscreenInnovation = function(){
+    var player = document.getElementById('player_videoInnovation');
+    if(!player) return;
+    if(!player.classList.contains('fullscreen')){
+      if(!document.getElementById('videoInnovation').classList.contains('playing')) playInnovationVideo();
+      if(!fsOverlay){
+        fsOverlay = document.createElement('div');
+        fsOverlay.className = 'vc-overlay';
+        document.body.appendChild(fsOverlay);
+      }
+      fsOverlay.classList.add('show');
+      player.classList.add('fullscreen');
+      document.body.style.overflow = 'hidden';
+      var req = player.requestFullscreen || player.webkitRequestFullscreen;
+      if(req){ try{ var pr=req.call(player); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} }
+      try{ if(screen.orientation && screen.orientation.lock){ var lk=screen.orientation.lock('landscape'); if(lk&&lk.catch) lk.catch(function(){}); } }catch(e){}
+    } else {
+      player.classList.remove('fullscreen');
+      if(fsOverlay){ fsOverlay.classList.remove('show'); }
+      document.body.style.overflow = '';
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        var ex=document.exitFullscreen||document.webkitExitFullscreen;
+        if(ex){ try{ ex.call(document); }catch(e){} }
+        try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+      }
+    }
+  };
+  // ESC / 浏览器原生退出全屏时同步卡片状态
+  document.addEventListener('fullscreenchange', function(){
+    if(document.fullscreenElement||document.webkitFullscreenElement) return;
+    var player=document.getElementById('player_videoInnovation');
     if(player && player.classList.contains('fullscreen')){
       player.classList.remove('fullscreen');
       if(fsOverlay){ fsOverlay.classList.remove('show'); }
